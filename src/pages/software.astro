@@ -1,0 +1,185 @@
+---
+import { Picture } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import MatchReplay from '../components/software/MatchReplay.astro';
+import gui from '../assets/software/tyr-gui.png';
+
+// Time per decision in ms, replaying part of a real 11 against 11 match and playing both teams, on an Apple M2 Pro.
+const TICKS = [
+  { ms: 0.49, label: 'Typical', value: '0.5 ms' },
+  { ms: 3.3, label: '999 times out of 1,000, less than', value: '3.3 ms' },
+  { ms: 8.8, label: 'Slowest', value: '8.8 ms' },
+];
+
+const VERSIONS = [
+  { name: 'tyr-rs', language: 'Rust', text: 'New, written from the ground up. It plays whole games in the simulator, but it has not driven a real robot yet.' },
+  { name: 'TyrSharp', language: 'C#', text: 'Played our last competition.' },
+  { name: 'Tyr', language: 'C++', text: 'The original.' },
+];
+---
+
+<Layout
+  title="Software"
+  description="The software that plays for the Immortals robots: tracking, roles, zones and paths, shown on a simulated game."
+>
+  <PageHeader title="Software" view={false}>
+    <p>
+      Once a match starts, nobody on the team steers the robots. Our software follows the game, decides what each of them
+      should do and tells them, 100 times a second.
+    </p>
+  </PageHeader>
+
+  <MatchReplay />
+
+  <section class="section" aria-labelledby="time-title">
+    <div class="wrap">
+      <div class="split">
+        <h2 id="time-title">Ten milliseconds to decide</h2>
+        <p class="lead">
+          At 100 decisions a second, each one has to be ready before the next is due. We timed the new version on part of
+          a recorded 11 against 11 match, playing both teams on a laptop chip.
+        </p>
+      </div>
+      <dl class="ticks">
+        {
+          TICKS.map(({ ms, label, value }) => (
+            <div>
+              <dt>{label}</dt>
+              <dd style={`--ms: ${ms}`}>{value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <p class="muted">The orange line is at 10 ms. Measured on an Apple M2 Pro.</p>
+    </div>
+  </section>
+
+  <section class="section on-black" aria-labelledby="replay-title">
+    <div class="wrap">
+      <div class="split">
+        <h2 id="replay-title">Any game can be played again</h2>
+        <div class="stack">
+          <p class="lead">
+            Everything that goes in is recorded, and the same input always gives exactly the same decisions. So when a
+            robot does something odd, we go back to that moment, change the code and let the game run on from there.
+          </p>
+          <p>
+            We checked this on three full recordings of real matches. The second run gave the same 6.5 million outputs as
+            the first.
+          </p>
+        </div>
+      </div>
+      <figure>
+        <Picture
+          src={gui}
+          alt="Our control program: the field with robots, roles and paths, next to the robot list, the settings, the log and a timeline"
+          formats={['avif', 'webp']}
+          widths={[800, 1240, 1728]}
+          sizes="(min-width: 1320px) 1240px, 100vw"
+        />
+        <figcaption class="muted">
+          The program we run and debug games with, here on a simulated one. Point at a line on the field and it says which
+          line of code drew it.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="versions-title">
+    <div class="wrap split">
+      <div class="stack">
+        <h2 id="versions-title">Written three times</h2>
+        <p class="lead">All three are called Tyr, and all three are public on GitHub. So is <a href="https://github.com/Immortals-Robotics/Simulator">our simulator</a>.</p>
+      </div>
+      <ul class="versions" role="list">
+        {
+          VERSIONS.map(({ name, language, text }) => (
+            <li>
+              <h3><a href={`https://github.com/Immortals-Robotics/${name}`}>{name}</a></h3>
+              <span>{language}</span>
+              <p class="muted">{text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  /* Text beside the title, so that the game starts higher up. */
+  @media (min-width: 900px) {
+    :global(main .on-field.page-header) {
+      padding-block: 2.75rem 2rem;
+    }
+
+    :global(main .on-field.page-header .wrap) {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+    }
+
+    :global(main .on-field.page-header .wrap p) {
+      margin-top: 0;
+    }
+  }
+
+  .ticks {
+    margin-top: clamp(2rem, 4vw, 3rem);
+    border-right: 3px solid var(--ball);
+  }
+
+  .ticks div + div {
+    margin-top: 1.25rem;
+  }
+
+  .ticks dt {
+    color: var(--muted);
+  }
+
+  .ticks dd {
+    font-size: clamp(1.35rem, 2.6vw, 2rem);
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  /* To scale: the line on the right is at 10 ms. */
+  .ticks dd::after {
+    content: '';
+    display: block;
+    width: calc(var(--ms) * 10%);
+    height: 1.5rem;
+    background: var(--field);
+  }
+
+  .ticks + p {
+    margin-top: 1rem;
+  }
+
+  figure {
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+
+  figcaption {
+    margin-top: 0.75rem;
+  }
+
+  .versions li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 0.3rem 1rem;
+    padding-block: 1.1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .versions li:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .versions p {
+    grid-column: 1 / -1;
+  }
+</style>
