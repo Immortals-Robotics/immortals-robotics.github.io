@@ -1,6 +1,6 @@
 # Papers, Team Description Papers (TDPs), theses, talks, open hardware and software, listed on the Robots page.
 # Schema: src/content.config.ts (publications). kind: tdp | etdp | paper | thesis | talk | software | hardware | other
-# TODO(content pass): the 2009 to 2011 papers are missing, including the 2011 Extended TDP.
+# TODO(content pass): the 2009 paper is missing.
 
 - id: etdp-2024
   title: Extended Team Description Paper
@@ -44,6 +44,13 @@
   authors: [M. Niknezhad, A. Salehi, A. GhaziMirSaeed, A. Amouzandeh, M. Fazeli, M. Tabasi, M. Talaeezadeh]
   url: https://ssl.robocup.org/wp-content/uploads/2019/01/2016_TDP_Immortals.pdf
 
+- id: etdp-2015
+  title: Extended Team Description Paper
+  year: 2015
+  kind: etdp
+  authors: [M. Niknezhad, A. Salehi, A. GhaziMirSaeed, M. Fazeli, M. Tabasi, M. Talaeezadeh]
+  url: https://download.tigers-mannheim.de/tdps/soccer_smallsize__2015__Immortals__0.pdf
+
 - id: tdp-2014
   title: Team Description Paper
   year: 2014
@@ -71,6 +78,27 @@
   kind: etdp
   authors: [M. Niknezhad, A. Salehi, A. GhaziMirSaeed, E. Kamali, M. Fazeli, M. Tabasi, M. Talaeezadeh]
   url: https://download.tigers-mannheim.de/tdps/soccer_smallsize__2012__Immortals__0.pdf
+
+- id: etdp-2011
+  title: Extended Team Description Paper
+  year: 2011
+  kind: etdp
+  authors: [M. Niknezhad, A. Salehi, A. GhaziMirSaeed, E. Kamali, M. Fazeli, Y. Piran, M. Talaeezadeh, S. Mohseni Salehi Monfared]
+  url: https://download.tigers-mannheim.de/tdps/soccer_smallsize__2011__Immortals__0.pdf
+
+- id: tdp-2011
+  title: Team Description Paper
+  year: 2011
+  kind: tdp
+  authors: [M. Niknezhad, A. Salehi, A. GhaziMirSaeed, E. Kamali, M. Fazeli, Y. Piran, M. Talaeezadeh]
+  url: https://download.tigers-mannheim.de/tdps/soccer_smallsize__2011__Immortals__1.pdf
+
+- id: tdp-2010
+  title: Team Description Paper
+  year: 2010
+  kind: tdp
+  authors: [M. Niknezhad, A. Salehi, A. GhaziMirSaeed, E. Kamali, M. Fazeli]
+  url: https://download.tigers-mannheim.de/tdps/soccer_smallsize__2010__Immortals__0.pdf
 
 - id: main-board
   title: Main board
