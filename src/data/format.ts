@@ -1,5 +1,5 @@
-/** 1 → "1st", 2 → "2nd", 11 → "11th" */
-export function ordinal(n: number) {
+/** The letters after a number: 1 → "st", 2 → "nd", 11 → "th" */
+export function ordinalSuffix(n: number) {
   const teen = n % 100 >= 11 && n % 100 <= 13;
-  return n + ((!teen && ['th', 'st', 'nd', 'rd'][n % 10]) || 'th');
+  return (!teen && ['th', 'st', 'nd', 'rd'][n % 10]) || 'th';
 }

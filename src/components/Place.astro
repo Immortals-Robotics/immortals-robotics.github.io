@@ -1,0 +1,31 @@
+---
+// A placing set large: "2nd" with a raised suffix, and a cup for the podium.
+import Cup from './Cup.astro';
+import { ordinalSuffix } from '../data/format';
+
+interface Props {
+  place: number;
+}
+
+const { place } = Astro.props;
+---
+
+<strong class="display">{place <= 3 && <Cup place={place} />}{place}<sup>{ordinalSuffix(place)}</sup></strong>
+
+<style>
+  strong {
+    display: block;
+    line-height: 1;
+    letter-spacing: var(--tight);
+    white-space: nowrap;
+  }
+
+  /* Raised so the top of the letters meets the top of the figure. */
+  sup {
+    margin-left: 0.06em;
+    font-size: 0.46em;
+    line-height: 0;
+    letter-spacing: -0.01em;
+    vertical-align: 0.8em;
+  }
+</style>

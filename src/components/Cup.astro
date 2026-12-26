@@ -1,5 +1,6 @@
 ---
-// Trophy cup for 1st, 2nd and 3rd place, in gold, silver and bronze. Sized by the font size.
+// Trophy cup for 1st, 2nd and 3rd place, in gold, silver and bronze. It stands on the baseline and
+// scales with the text beside it.
 interface Props {
   place: number;
 }
@@ -7,16 +8,17 @@ interface Props {
 const { place } = Astro.props;
 ---
 
-<svg class={`p${place}`} viewBox="0 0 24 24" aria-hidden="true">
+<svg class={`p${place}`} viewBox="1 2 22 20" aria-hidden="true">
   <path d="M6 5H2.2v2.6a4.6 4.6 0 0 0 5 4.6M18 5h3.8v2.6a4.6 4.6 0 0 1-5 4.6" fill="none" stroke="currentColor" stroke-width="2"></path>
   <path d="M5.5 2h13v7.5a6.5 6.5 0 0 1-5 6.3V19H17v3H7v-3h3.5v-3.2a6.5 6.5 0 0 1-5-6.3z" fill="currentColor"></path>
 </svg>
 
 <style>
   svg {
-    flex: none;
-    width: 0.62em;
-    height: 0.62em;
+    display: inline-block;
+    width: auto;
+    height: 0.6em;
+    margin-right: 0.2em;
   }
 
   .p1 {
