@@ -11,6 +11,7 @@ export const SITE = {
 
 export const NAV: { href: string; label: string }[] = [
   { href: '/robots/', label: 'Robots' },
+  { href: '/software/', label: 'Software' },
   { href: '/results/', label: 'Results' },
   { href: '/team/', label: 'Team' },
   { href: '/contact/', label: 'Contact' },
