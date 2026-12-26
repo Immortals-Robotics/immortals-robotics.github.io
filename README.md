@@ -24,7 +24,7 @@ Pushing to `main` builds and deploys to GitHub Pages (`.github/workflows/deploy.
 src/
   content/              ← almost all edits happen here
     news/*.md           one post per file; file name = URL (/news/<name>/)
-    robots/*.md         one robot generation per file
+    robots/*.md         one robot generation per file, compared in a table
     gallery/*.yaml      one album per file
     achievements.yaml   competition results
     team.yaml           team members
@@ -60,6 +60,10 @@ Markdown body…
 **Photos**: put the files in `src/assets/gallery/<album>/` and list them in `src/content/gallery/<album>.yaml` with an `alt` text (and optional `caption`). Use kebab-case file names, no spaces.
 
 **Achievement, team member, publication**: add an entry to the corresponding YAML file; the comment at the top of each file shows the fields. A result with a `photo` gets a large row, and `report` links it to a news post. Publications are listed on the Robots page.
+
+### 3D robots
+
+`components/robots/` draws the robots on the Robots page with plain WebGL2, no libraries. The models in `assets/robots/models/` are simplified drawings exported from our CAD: motors, screws, gears and electronic components are stand-ins, not their makers' models. Part texts are in `RobotExplorer.astro`; camera angles and what fades out per part are the `VIEWS` table in `robot-view.ts`.
 
 ### Images
 

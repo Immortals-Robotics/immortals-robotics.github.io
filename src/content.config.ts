@@ -82,17 +82,14 @@ const team = defineCollection({
 });
 
 const robots = defineCollection({
-  // One Markdown file per robot generation; body is the description.
+  // One Markdown file per robot generation, compared side by side on the Robots page.
   loader: glob({ pattern: '**/*.md', base: './src/content/robots' }),
   schema: ({ image }) =>
     z.object({
-      name: z.string(), // e.g. "Generation 2023"
-      year: z.number().int().optional(),
-      summary: z.string(),
-      images: z.array(z.object({ src: image(), alt: z.string() })).min(1),
-      /** Key figures, e.g. { label: Drive power, value: 4 × 50 W }. */
-      specs: z.array(z.object({ label: z.string(), value: z.string() })).default([]),
-      current: z.boolean().default(false),
+      year: z.number().int(),
+      /** Label to value. The newest robot's labels are the rows of the table. */
+      specs: z.record(z.string(), z.string()),
+      images: z.array(z.object({ src: image(), alt: z.string() })).default([]),
     }),
 });
 
