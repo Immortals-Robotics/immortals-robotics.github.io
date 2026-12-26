@@ -10,13 +10,11 @@ export const SITE = {
 };
 
 export const NAV: { href: string; label: string }[] = [
-  { href: '/about/', label: 'About' },
   { href: '/robots/', label: 'Robots' },
-  { href: '/achievements/', label: 'Achievements' },
-  { href: '/news/', label: 'News' },
-  { href: '/publications/', label: 'Publications' },
-  { href: '/gallery/', label: 'Gallery' },
+  { href: '/results/', label: 'Results' },
   { href: '/team/', label: 'Team' },
+  { href: '/news/', label: 'News' },
+  { href: '/gallery/', label: 'Gallery' },
   { href: '/contact/', label: 'Contact' },
 ];
 
@@ -24,3 +22,6 @@ export const SOCIALS: { href: string; label: string }[] = [
   { href: 'https://github.com/immortals-robotics', label: 'GitHub' },
   { href: 'https://www.instagram.com/immortals.robotics', label: 'Instagram' },
 ];
+
+export const mailto = (subject?: string) =>
+  `mailto:${SITE.email}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`;

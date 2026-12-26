@@ -1,8 +1,9 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
-import { Image } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
+import PageHeader from '../../components/PageHeader.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 
 // URL contract: /news/<file name without .md>/
@@ -18,89 +19,52 @@ interface Props {
 const { post } = Astro.props;
 const { title, date, author, summary, cover, coverAlt } = post.data;
 const { Content } = await render(post);
-
-// Rendered width on desktop: the text column (712px), or less for portrait
-// covers, which are capped at 34rem (544px) tall below.
-const coverWidth = cover ? Math.round(Math.min(712, (544 * cover.width) / cover.height)) : 712;
 ---
 
 <Layout title={title} description={summary} image={cover} type="article">
   <article>
-    <header class="container-narrow page-header">
-      <a class="back" href="/news/">← All news</a>
-      <h1>{title}</h1>
-      <p class="meta">
-        <FormattedDate date={date} />
-        <span aria-hidden="true">·</span>
-        <span>{author}</span>
-      </p>
-    </header>
-
-    {
-      cover && (
-        <figure class="container-narrow cover">
-          <Image
+    <PageHeader title={title} view={false}>
+      <p><FormattedDate date={date} />, {author}</p>
+    </PageHeader>
+    <div class:list={['wrap section', { split: cover }]}>
+      <div class="prose">
+        <Content />
+        <p><a href="/news/">All news</a></p>
+      </div>
+      {
+        cover && (
+          <Picture
             src={cover}
             alt={coverAlt ?? ''}
-            width={1400}
-            widths={[400, 700, 1000, 1400]}
-            sizes={`(min-width: 800px) ${coverWidth}px, 100vw`}
+            formats={['avif', 'webp']}
+            widths={[400, 700, 1100]}
+            sizes="(min-width: 960px) 570px, 100vw"
             loading="eager"
           />
-        </figure>
-      )
-    }
-
-    <div class="container-narrow prose">
-      <Content />
+        )
+      }
     </div>
-
-    <footer class="container-narrow">
-      <div class="post-footer">
-        <a class="btn btn-ghost" href="/news/">← Back to all news</a>
-      </div>
-    </footer>
   </article>
 </Layout>
 
 <style>
-  .back {
-    display: inline-block;
-    margin-bottom: 1.25rem;
-    font-size: 0.95rem;
-    font-weight: 600;
-    text-decoration: none;
+  /* The cover stays beside the text on wide screens and leads on narrow ones. */
+  .split :global(picture) {
+    align-self: start;
   }
 
-  .back:hover {
-    text-decoration: underline;
+  .split :global(img) {
+    width: 100%;
   }
 
-  .page-header .meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 1rem;
-    font-size: 1rem;
-  }
+  @media (max-width: 960px) {
+    .split :global(picture) {
+      order: -1;
+    }
 
-  /* Show the whole cover whatever its aspect ratio; portrait shots get a panel behind them. */
-  .cover {
-    margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
-  }
-
-  .cover img {
-    width: auto;
-    max-height: min(70vh, 34rem);
-    margin-inline: auto;
-    border-radius: var(--radius);
-    background: var(--surface-2);
-    box-shadow: var(--shadow);
-  }
-
-  .post-footer {
-    margin-top: clamp(2.5rem, 6vw, 4rem);
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--border);
+    .split :global(img) {
+      max-height: 70vh;
+      object-fit: cover;
+    }
   }
 </style>
