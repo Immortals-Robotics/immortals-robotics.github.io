@@ -11,7 +11,7 @@ import { ordinal } from '../data/format';
 import hero from '../assets/robots/hero.jpg';
 
 const podiums = (await getCollection('achievements', ({ data }) => data.highlight && !!data.place)).sort(
-  (a, b) => b.data.year - a.data.year,
+  (a, b) => b.data.year - a.data.year || a.data.position - b.data.position,
 );
 
 const posts = (await getCollection('news', ({ data }) => !data.draft))

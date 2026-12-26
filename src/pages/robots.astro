@@ -15,7 +15,9 @@ const robots = await Promise.all(
 );
 
 // Dated entries newest first, then the rest in file order.
-const works = (await getCollection('publications')).sort((a, b) => (b.data.year ?? 0) - (a.data.year ?? 0));
+const works = (await getCollection('publications')).sort(
+  (a, b) => (b.data.year ?? 0) - (a.data.year ?? 0) || a.data.position - b.data.position,
+);
 const papers = works.filter(({ data }) => data.kind !== 'software' && data.kind !== 'hardware');
 const repos = works.filter(({ data }) => data.kind === 'software' || data.kind === 'hardware');
 

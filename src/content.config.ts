@@ -1,8 +1,27 @@
 // Content collections: all site content that isn't page layout lives here as
 // Markdown/YAML under src/content/. Schemas are validated at build time.
 // Image fields take paths relative to the content file, e.g. ../../assets/x.jpg
-import { defineCollection, reference, z } from 'astro:content';
-import { file, glob } from 'astro/loaders';
+import { defineCollection, reference } from 'astro:content';
+import { file, glob, type Loader } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+/**
+ * file() for lists where the order in the file matters. getCollection() returns
+ * entries sorted by id, so this records each entry's place in the file as `position`.
+ */
+function list(path: string): Loader {
+  const loader = file(path);
+  return {
+    ...loader,
+    load(context) {
+      let position = 0;
+      return loader.load({
+        ...context,
+        parseData: (entry) => context.parseData({ ...entry, data: { ...entry.data, position: position++ } }),
+      });
+    },
+  };
+}
 
 const news = defineCollection({
   // One Markdown file per post; the file name is the URL slug: /news/<slug>/
@@ -21,8 +40,9 @@ const news = defineCollection({
 
 const achievements = defineCollection({
   // One entry per competition result, newest first in the file.
-  loader: file('src/content/achievements.yaml'),
+  loader: list('src/content/achievements.yaml'),
   schema: ({ image }) => z.object({
+    position: z.number(), // set by list()
     year: z.number().int(),
     event: z.string(), // e.g. "RoboCup 2023"
     location: z.string().optional(), // e.g. "Bordeaux, France"
@@ -52,9 +72,9 @@ const team = defineCollection({
       /** Work area, e.g. "Software", "Electronics", "Mechanics". */
       area: z.string().optional(),
       photo: image().optional(),
-      github: z.string().url().optional(),
-      linkedin: z.string().url().optional(),
-      website: z.string().url().optional(),
+      github: z.url().optional(),
+      linkedin: z.url().optional(),
+      website: z.url().optional(),
       alumni: z.boolean().default(false),
       /** Lower comes first. */
       order: z.number().default(100),
@@ -77,14 +97,15 @@ const robots = defineCollection({
 });
 
 const publications = defineCollection({
-  loader: file('src/content/publications.yaml'),
+  loader: list('src/content/publications.yaml'),
   schema: z.object({
+    position: z.number(), // set by list()
     title: z.string(),
     year: z.number().int().optional(),
     kind: z.enum(['tdp', 'etdp', 'paper', 'thesis', 'talk', 'software', 'hardware', 'other']),
     authors: z.array(z.string()).default([]),
     venue: z.string().optional(),
-    url: z.string().url().optional(),
+    url: z.url().optional(),
   }),
 });
 

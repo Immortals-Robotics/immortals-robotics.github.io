@@ -17,14 +17,23 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
 
       - run: npm ci
+
+      # Encoding the photos is nearly all of the build time, so keep the results between runs.
+      - uses: actions/cache@v6
+        with:
+          path: node_modules/.astro/assets
+          key: images-${{ hashFiles('src/assets/**', 'package-lock.json') }}-${{ github.run_id }}
+          restore-keys: |
+            images-${{ hashFiles('src/assets/**', 'package-lock.json') }}-
+            images-
 
       - name: Type-check
         run: npx astro check
@@ -34,7 +43,7 @@ jobs:
 
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
@@ -51,4 +60,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
