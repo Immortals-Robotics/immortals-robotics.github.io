@@ -1,15 +1,17 @@
 # Team members. Schema: src/content.config.ts (team)
-# photo: path relative to this file, e.g. ../assets/team/jane-doe.jpg (square works best)
-# TODO(content pass): roles, areas, photos, links; add alumni with `alumni: true`.
+# photo: path relative to this file, a 4:5 portrait of at least 800 px wide.
 
 - id: ali-salehi
   name: Ali Salehi
+  photo: ../assets/team/ali-salehi.jpg
   order: 1
 
 - id: mohammad-shirazi
   name: Mohammad Shirazi
+  photo: ../assets/team/mohammad-shirazi.jpg
   order: 2
 
 - id: sina-sharafzadeh
   name: Sina Sharafzadeh
+  photo: ../assets/team/sina-sharafzadeh.jpg
   order: 3

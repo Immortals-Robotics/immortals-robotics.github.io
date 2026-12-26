@@ -16,7 +16,7 @@ const podiums = (await getCollection('achievements', ({ data }) => data.highligh
 // The first photo of the latest competitions that have any.
 const photos = (await getCollection('achievements', ({ data }) => data.photos.length > 0))
   .sort((a, b) => b.data.year - a.data.year || a.data.position - b.data.position)
-  .slice(0, 5)
+  .slice(0, 4)
   .map(({ data }) => data.photos[0]);
 ---
 

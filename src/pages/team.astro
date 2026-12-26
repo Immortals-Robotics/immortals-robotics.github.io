@@ -1,6 +1,6 @@
 ---
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { Image, Picture } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import RobotTop from '../components/RobotTop.astro';
@@ -51,12 +51,17 @@ const links = (m: CollectionEntry<'team'>['data']) =>
             {people.map((m, i) => (
               <li>
                 {m.photo ? (
-                  <Image src={m.photo} alt="" width={320} height={320} densities={[1, 2]} />
+                  <Picture
+                    src={m.photo}
+                    alt=""
+                    formats={['avif', 'webp']}
+                    widths={[400, 800]}
+                    sizes="(min-width: 960px) 390px, (min-width: 600px) 45vw, 100vw"
+                  />
                 ) : (
                   <RobotTop id={(i + 1) % PATTERNS.length} />
                 )}
                 <h3>{m.name}</h3>
-                {(m.role || m.area) && <p class="muted">{[m.role, m.area].filter(Boolean).join(', ')}</p>}
                 {links(m).length > 0 && (
                   <p class="links">
                     {links(m).map(({ href, label }) => (
@@ -79,8 +84,8 @@ const links = (m: CollectionEntry<'team'>['data']) =>
       <div class="stack">
         <h2 id="story-title">Since 2008</h2>
         <p>
-          The first Immortals robots were built in 2008. After months of work they were ready for RoboCup 2009 in Graz,
-          Austria, our first international competition.
+          The first Immortals robots were built in 2008. After months of work they were ready for our first RoboCup, in
+          2009 in Graz, Austria.
         </p>
         <p>
           Two years later we finished second at RoboCup 2011 in Istanbul with redesigned robots. We won RoboCup Asia-Pacific
@@ -115,17 +120,28 @@ const links = (m: CollectionEntry<'team'>['data']) =>
   .people {
     --lid-edge: light-dark(transparent, #4a5f62); /* black on black otherwise */
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
     gap: 2.5rem 2rem;
     margin-top: clamp(1.5rem, 3vw, 2.5rem);
   }
 
-  .people svg,
-  .people img {
+  .people svg {
     width: 9rem;
-    height: 9rem;
+    margin-bottom: 1rem;
+  }
+
+  .people :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
     margin-bottom: 1rem;
     object-fit: cover;
+    object-position: top;
+  }
+
+  @media (max-width: 600px) {
+    .people :global(img) {
+      aspect-ratio: 1;
+    }
   }
 
   .links {

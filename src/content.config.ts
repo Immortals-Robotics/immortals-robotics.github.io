@@ -53,9 +53,6 @@ const team = defineCollection({
   schema: ({ image }) =>
     z.object({
       name: z.string(),
-      role: z.string().optional(),
-      /** Work area, e.g. "Software", "Electronics", "Mechanics". */
-      area: z.string().optional(),
       photo: image().optional(),
       github: z.url().optional(),
       linkedin: z.url().optional(),
