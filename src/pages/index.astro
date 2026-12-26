@@ -4,20 +4,23 @@ import { Picture } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import Place from '../components/Place.astro';
 import RobotTop from '../components/RobotTop.astro';
-import PhotoRows from '../components/PhotoRows.astro';
+import MatchDiagram from '../components/MatchDiagram.astro';
 import JoinBand from '../components/JoinBand.astro';
-import Lightbox from '../components/Lightbox.astro';
 import hero from '../assets/robots/hero.jpg';
+import robot2011 from '../assets/robots/home-2011.webp';
+import robot2026 from '../assets/robots/home-2026.webp';
+import robot2027 from '../assets/robots/home-2027.webp';
 
 const podiums = (await getCollection('achievements', ({ data }) => data.highlight && !!data.place)).sort(
   (a, b) => b.data.year - a.data.year || a.data.position - b.data.position,
 );
 
-// The first photo of the latest competitions that have any.
-const photos = (await getCollection('achievements', ({ data }) => data.photos.length > 0))
-  .sort((a, b) => b.data.year - a.data.year || a.data.position - b.data.position)
-  .slice(0, 4)
-  .map(({ data }) => data.photos[0]);
+// Rendered from the 3D models on the Robots page, which is where these link to.
+const robots = [
+  { year: 2011, text: 'Played for years', src: robot2011, alt: 'Our 2011 robot in its black cover' },
+  { year: 2026, text: 'Our newest', src: robot2026, alt: 'Our 2026 robot opened up, with its electronics lifted out' },
+  { year: 2027, text: 'In development', src: robot2027, alt: 'Our 2027 robot, in the dark' },
+];
 ---
 
 <Layout>
@@ -32,7 +35,7 @@ const photos = (await getCollection('achievements', ({ data }) => data.photos.le
       fetchpriority="high"
     />
     <div class="wrap">
-      <h1>Robots that play soccer on their own</h1>
+      <h1>We build robots that play soccer</h1>
       <p class="lead">
         Immortals is a RoboCup Small Size League team. We have been designing, building and programming our robots since
         2008.
@@ -57,29 +60,52 @@ const photos = (await getCollection('achievements', ({ data }) => data.photos.le
           ))
         }
       </ol>
-      <p><a href="/results/">All results since 2009</a></p>
+      <p><a href="/results/">All results and photos</a></p>
     </div>
   </section>
 
-  <section class="section">
-    <div class="wrap split">
-      <h2>Nobody steers them during a match</h2>
+  <section class="robots on-field" aria-labelledby="robots-title">
+    <div class="wrap">
+      <h2 id="robots-title">Our robots</h2>
+      <a class="btn" href="/robots/#2026">Open them in 3D</a>
+    </div>
+    <ul role="list">
+      {
+        robots.map(({ year, text, src, alt }) => (
+          <li class={`robot-${year}`}>
+            <a href={`/robots/#${year}`}>
+              <Picture src={src} alt={alt} formats={['avif', 'webp']} widths={[480, 800, 1280]} sizes="(min-width: 760px) 34vw, 100vw" />
+              <strong class="display">{year}</strong>
+              <span>{text}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="section" aria-labelledby="match-title">
+    <div class="wrap match">
       <div class="stack">
+        <h2 id="match-title">How a match works</h2>
         <p class="lead">
-          Cameras above the field track the ball and every robot. Each team's software gets those positions, decides what
-          to do and radios commands to its robots, many times a second.
+          Cameras above the field see the ball and every robot. Each team's computer decides what its robots do and sends
+          them commands by radio, many times a second.
         </p>
         <p>
-          The cameras know a robot by the dots on its lid. The centre dot is the team, blue or yellow. The four around it
-          are the robot's number.
+          <a href="/software/">Our software</a><br />
+          <a href="/robots/#league">Field and robot sizes</a>
         </p>
-        <p><a href="/software/">Watch our software play</a></p>
-        <p><a href="/robots/#league">How the league works</a></p>
       </div>
+      <MatchDiagram />
     </div>
   </section>
 
   <section class="lids on-field" aria-label="Marker patterns for robots 0 to 7">
+    <p class="wrap">
+      The cameras know a robot by the dots on its lid. The centre dot is the team, blue or yellow. The four around it are
+      the robot's number.
+    </p>
     <ol role="list" class="wrap">
       {
         [0, 1, 2, 3, 4, 5, 6, 7].map((id) => (
@@ -93,18 +119,7 @@ const photos = (await getCollection('achievements', ({ data }) => data.photos.le
     <span class="ball" aria-hidden="true"></span>
   </section>
 
-  <section class="section">
-    <div class="wrap">
-      <div class="head">
-        <h2>At competitions</h2>
-        <a href="/results/">All competitions</a>
-      </div>
-      <PhotoRows photos={photos} group="home" />
-    </div>
-  </section>
-
   <JoinBand />
-  <Lightbox />
 </Layout>
 
 <script>
@@ -224,7 +239,113 @@ const photos = (await getCollection('achievements', ({ data }) => data.photos.le
     margin-top: 1.75rem;
   }
 
+  /* ---------- Robots ---------- */
+
+  .robots .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding-block: clamp(2rem, 4vw, 3.25rem) 0.5rem;
+  }
+
+  /* The heading lies over the panels, so that the dark one runs the full height. */
+  @media (min-width: 760px) {
+    .robots {
+      position: relative;
+    }
+
+    .robots .wrap {
+      position: absolute;
+      inset: 0 0 auto;
+      z-index: 1;
+    }
+
+    .robots li {
+      padding-top: clamp(5rem, 8vw, 7rem);
+    }
+  }
+
+  .robots ul {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .robots li a {
+    display: block;
+    padding-bottom: clamp(1.75rem, 3vw, 2.75rem);
+    color: inherit;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .robots li :global(img) {
+    width: 100%;
+    mask-image: linear-gradient(#000 85%, transparent); /* the light on the floor runs off the picture */
+    transition: scale 0.4s;
+  }
+
+  .robots li a:hover :global(img) {
+    scale: 1.03;
+  }
+
+  .robots li a:hover strong {
+    border-color: var(--ball);
+  }
+
+  .robots strong {
+    display: inline-block;
+    border-bottom: 4px solid transparent;
+    font-size: clamp(2rem, 3.9vw, 3.1rem);
+    line-height: 1.1;
+  }
+
+  .robots li span {
+    display: block;
+    margin-top: 0.35rem;
+  }
+
+  /* As dark as on the Robots page: it isn't finished. */
+  .robot-2027 {
+    background: #08110f;
+  }
+
+  @media (max-width: 759px) {
+    .robots ul {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .robot-2026 {
+      order: -1;
+      grid-column: 1 / -1;
+    }
+
+    .robot-2011 {
+      background: rgb(0 0 0 / 0.12);
+    }
+  }
+
+  /* ---------- Match ---------- */
+
+  .match {
+    display: grid;
+    align-items: center;
+    gap: 2.5rem clamp(2rem, 5vw, 4rem);
+  }
+
+  @media (min-width: 900px) {
+    .match {
+      grid-template-columns: 1fr 1.9fr;
+    }
+  }
+
   /* ---------- Robot lids ---------- */
+
+  .lids p {
+    max-width: calc(var(--max-w) + 2 * var(--gutter));
+    margin-bottom: clamp(2rem, 4vw, 3.25rem);
+  }
 
   .lids {
     position: relative;
