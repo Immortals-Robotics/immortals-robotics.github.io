@@ -3,6 +3,7 @@
 // near it, then loads robot-view.ts and one model (about 0.4 MB); the other model on demand.
 import { Picture } from 'astro:assets';
 import poster from '../../assets/robots/robot-2026-poster.png';
+import next from '../../assets/robots/robot-2027-teaser.png';
 import model2026 from '../../assets/robots/models/2026.robot?url';
 import model2011 from '../../assets/robots/models/2011.robot?url';
 
@@ -44,10 +45,7 @@ const ROBOTS = [
   <div class="stage">
     <Picture src={poster} alt="Our 2026 robot in its black cover, with coloured dots on top" formats={['avif', 'webp']} widths={[600, 1176]} sizes="(min-width: 900px) 60vw, 100vw" />
     <canvas tabindex="0" role="img" aria-label="3D model of the robot. Drag or use the arrow keys to turn it."></canvas>
-    <svg class="next" viewBox="-160 -110 960 900" role="img" aria-label="Dark outline of our 2027 robot">
-      <ellipse cx="330" cy="585" rx="410" ry="120"></ellipse>
-      <path d="M633 46Q629 42 627 41Q624 39 618 36Q611 33 602 30Q593 27 575 23Q556 18 544 16Q531 14 528 13Q526 12 523 8Q520 6 515 4Q509 3 496 3Q482 3 476 5Q470 7 454 5Q439 4 426 4Q412 3 410 2Q407 2 399 2Q392 2 389 2Q386 1 373 1Q360 1 357 0Q354 0 318 0Q282 0 280 0Q277 1 263 1Q250 1 247 2Q244 2 235 2Q226 2 224 2Q221 3 208 4Q196 4 174 6Q152 8 128 11Q105 14 87 17Q70 20 56 24Q44 27 31 32Q19 36 14 40Q8 43 6 45Q4 47 3 50Q1 52 1 55Q0 58 0 60Q0 63 1 68Q1 74 4 78Q6 84 6 88Q7 92 7 97Q7 103 8 123Q10 142 10 149Q10 155 10 158Q11 160 12 184Q13 207 14 210Q14 212 14 215Q14 218 12 222Q11 226 11 236Q11 246 12 249Q12 252 12 268Q13 285 14 296Q16 308 16 323Q16 338 16 341Q17 344 18 374Q20 405 21 415Q22 424 22 433Q22 442 22 445Q23 448 24 470Q25 492 26 502Q27 511 30 522Q33 533 36 540Q39 546 44 552Q48 558 56 566Q65 575 74 581Q82 588 90 592Q98 596 138 612Q178 628 187 629Q196 631 207 631Q218 631 248 628Q278 626 316 623Q354 621 360 620Q365 619 468 582Q570 544 573 541Q576 538 587 534Q597 530 600 529Q604 527 605 525Q606 522 606 520Q606 518 606 517Q605 515 603 512Q600 510 600 506Q600 504 600 500Q601 496 604 490Q607 485 608 481Q608 476 610 472Q612 468 612 464Q612 459 611 456Q610 454 609 452Q609 450 612 446Q614 443 614 441Q614 438 613 437Q612 435 609 434Q606 432 604 431Q602 429 602 428Q601 426 601 424Q601 423 602 421Q604 419 608 416Q613 414 613 413Q614 412 614 410Q614 409 612 407Q610 404 607 403Q604 402 602 400Q601 399 601 397Q600 395 602 393Q603 391 607 389Q610 386 611 384Q612 381 611 378Q610 375 608 372Q605 369 605 367Q605 365 606 362Q608 360 608 358Q608 356 606 352Q605 349 603 347Q602 344 601 340Q600 334 598 331Q596 328 590 321Q584 315 583 314Q582 313 582 311Q582 310 584 308Q586 305 590 303Q593 302 596 302Q598 302 602 303Q605 305 607 304Q609 304 610 301Q612 298 613 297Q614 296 618 295Q621 293 623 290Q624 288 626 258Q628 228 629 218Q630 208 630 203Q630 198 630 195Q631 192 631 187Q631 182 632 171Q633 161 633 156Q633 150 633 148Q634 145 634 140Q634 134 635 124Q636 114 636 109Q636 104 636 101Q637 98 637 93Q637 88 638 77Q639 67 639 61Q639 55 638 53Q638 52 637 50Q636 49 633 46Z"></path>
-    </svg>
+    <Picture pictureAttributes={{ class: 'next' }} src={next} alt="Our 2027 robot in the dark, with a little light on its edges, wheels and dribbler" formats={['avif', 'webp']} widths={[900, 1600]} sizes="(min-width: 900px) 90vw, 160vw" />
   </div>
   <div class="wrap panel">
     <div class="years" role="group" aria-label="Robot">
@@ -79,7 +77,7 @@ const ROBOTS = [
         const robot = robots.find((r) => r.year === year);
         this.classList.toggle('is-next', !robot);
         parts.inert = !robot;
-        text.textContent = robot ? robot.text[part] : 'Our next robot. You can see it here once it has played.';
+        text.textContent = robot ? robot.text[part] : 'Our next robot. You can see the rest of it here once it has played.';
         if (!robot || !view) return;
         try {
           await view.show(robot.model, part);
@@ -118,6 +116,10 @@ const ROBOTS = [
     overflow: clip;
   }
 
+  .is-next {
+    background: #08110f; /* the edge colour of robot-2027-teaser.png */
+  }
+
   .stage {
     position: relative;
     height: clamp(20rem, 100vw, 70vh);
@@ -151,20 +153,22 @@ const ROBOTS = [
     opacity: 1;
   }
 
-  .is-live .stage > :global(picture),
-  .is-next .stage > :global(picture),
+  .is-live .stage > :global(picture:not(.next)),
+  .is-next .stage > :global(picture:not(.next)),
   .is-next canvas,
-  .explorer:not(.is-next) .next {
+  .explorer:not(.is-next) :global(.next) {
     visibility: hidden;
   }
 
-  .next {
-    fill: var(--black);
-  }
-
-  .next ellipse {
-    opacity: 0.4;
-    filter: blur(30px);
+  /* A picture, so the design itself is not on the site. Framed like the 3D view. */
+  .stage > :global(.next) {
+    inset: auto auto auto 50%;
+    top: 50%;
+    width: auto;
+    max-width: none;
+    height: min(100%, 100vw / 1.09);
+    aspect-ratio: 1.6;
+    translate: -50% -50%;
   }
 
   .panel {
@@ -228,10 +232,13 @@ const ROBOTS = [
       mask-image: linear-gradient(90deg, transparent 20%, #000 40%);
     }
 
-    .stage > :global(picture),
-    .stage .next {
+    .stage > :global(picture:not(.next)) {
       left: 24%;
       width: 76%;
+    }
+
+    .stage > :global(.next) {
+      left: 62%;
     }
 
     .panel {
