@@ -4,7 +4,6 @@ import { Picture } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import RobotTop from '../components/RobotTop.astro';
 import PhotoRows from '../components/PhotoRows.astro';
-import NewsList from '../components/NewsList.astro';
 import JoinBand from '../components/JoinBand.astro';
 import Lightbox from '../components/Lightbox.astro';
 import { ordinal } from '../data/format';
@@ -14,15 +13,11 @@ const podiums = (await getCollection('achievements', ({ data }) => data.highligh
   (a, b) => b.data.year - a.data.year || a.data.position - b.data.position,
 );
 
-const posts = (await getCollection('news', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 3);
-
-// The first photo of the first five albums.
-const photos = (await getCollection('gallery'))
-  .sort((a, b) => a.data.order - b.data.order)
+// The first photo of the latest competitions that have any.
+const photos = (await getCollection('achievements', ({ data }) => data.photos.length > 0))
+  .sort((a, b) => b.data.year - a.data.year || a.data.position - b.data.position)
   .slice(0, 5)
-  .map((album) => album.data.photos[0]);
+  .map(({ data }) => data.photos[0]);
 ---
 
 <Layout>
@@ -101,25 +96,11 @@ const photos = (await getCollection('gallery'))
     <div class="wrap">
       <div class="head">
         <h2>At competitions</h2>
-        <a href="/gallery/">All photos</a>
+        <a href="/results/">All competitions</a>
       </div>
       <PhotoRows photos={photos} group="home" />
     </div>
   </section>
-
-  {
-    posts.length > 0 && (
-      <section class="section news">
-        <div class="wrap">
-          <div class="head">
-            <h2>News</h2>
-            <a href="/news/">All news</a>
-          </div>
-          <NewsList posts={posts} as="h3" />
-        </div>
-      </section>
-    )
-  }
 
   <JoinBand />
   <Lightbox />
@@ -289,9 +270,5 @@ const photos = (await getCollection('gallery'))
       grid-template-columns: repeat(4, 1fr);
       row-gap: 1.75rem;
     }
-  }
-
-  .news {
-    padding-top: 0;
   }
 </style>

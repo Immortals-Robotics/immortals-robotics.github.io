@@ -1,13 +1,14 @@
 ---
 import { getCollection } from 'astro:content';
-import { Picture } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import PageHeader from '../components/PageHeader.astro';
+import PhotoRows from '../components/PhotoRows.astro';
+import Lightbox from '../components/Lightbox.astro';
 import { ordinal } from '../data/format';
 
 // Newest first; within a year, the file's order.
 const results = (await getCollection('achievements'))
-  .map(({ data }) => data)
+  .map(({ id, data }) => ({ id, ...data }))
   .sort((a, b) => b.year - a.year || a.position - b.position);
 ---
 
@@ -22,7 +23,7 @@ const results = (await getCollection('achievements'))
   <ol class="wrap section" role="list">
     {
       results.map((r) => (
-        <li class:list={{ podium: r.place && r.place <= 3 }}>
+        <li id={r.id} class:list={{ podium: r.place && r.place <= 3 }}>
           <span class="year">{r.year}</span>
           <div class="what">
             <h2>{r.event}</h2>
@@ -32,32 +33,26 @@ const results = (await getCollection('achievements'))
             {r.awards.map((award) => (
               <p>{award}</p>
             ))}
-            {r.report && (
-              <p>
-                <a href={`/news/${r.report.id}/`}>Read the report</a>
-              </p>
-            )}
+            {r.note && <p>{r.note}</p>}
           </div>
           <strong class="place">{r.place ? ordinal(r.place) : r.result}</strong>
-          {r.photo && (
-            <Picture
-              src={r.photo}
-              alt={r.photoAlt ?? ''}
-              formats={['avif', 'webp']}
-              widths={[300, 600, 900]}
-              sizes="(min-width: 760px) 300px, 60vw"
-            />
+          {r.photos.length > 0 && (
+            <div class="photos">
+              <PhotoRows photos={r.photos} group={r.id} />
+            </div>
           )}
         </li>
       ))
     }
   </ol>
+
+  <Lightbox />
 </Layout>
 
 <style>
   li {
     display: grid;
-    grid-template-columns: 6rem minmax(0, 1fr) minmax(0, 12rem) 18rem;
+    grid-template-columns: 6rem minmax(0, 1fr) minmax(0, 12rem);
     align-items: center;
     gap: 0.5rem clamp(1rem, 3vw, 2.5rem);
     padding-block: 1.5rem;
@@ -103,11 +98,10 @@ const results = (await getCollection('achievements'))
     letter-spacing: -0.03em;
   }
 
-  li :global(img) {
-    width: 100%;
-    aspect-ratio: 1;
-    object-fit: cover;
-    object-position: 50% 62%;
+  .photos {
+    --row-h: clamp(6.5rem, 16vw, 12rem);
+    grid-column: 2 / -1;
+    margin-top: 1rem;
   }
 
   @media (max-width: 900px) {
@@ -116,9 +110,8 @@ const results = (await getCollection('achievements'))
       align-items: start;
     }
 
-    li > :global(picture) {
-      grid-column: 2 / -1;
-      margin-top: 0.75rem;
+    .photos {
+      grid-column: 1 / -1;
     }
 
     .place {

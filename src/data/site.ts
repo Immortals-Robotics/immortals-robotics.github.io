@@ -13,8 +13,6 @@ export const NAV: { href: string; label: string }[] = [
   { href: '/robots/', label: 'Robots' },
   { href: '/results/', label: 'Results' },
   { href: '/team/', label: 'Team' },
-  { href: '/news/', label: 'News' },
-  { href: '/gallery/', label: 'Gallery' },
   { href: '/contact/', label: 'Contact' },
 ];
 
