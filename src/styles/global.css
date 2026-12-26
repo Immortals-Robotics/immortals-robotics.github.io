@@ -11,9 +11,16 @@
 */
 
 @font-face {
-  font-family: 'Schibsted Grotesk';
-  src: url('../assets/fonts/schibsted-grotesk.woff2') format('woff2');
-  font-weight: 400 900;
+  font-family: 'Stack Sans Notch';
+  src: url('../assets/fonts/stack-sans-notch.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Stack Sans Text';
+  src: url('../assets/fonts/stack-sans-text.woff2') format('woff2');
+  font-weight: 300 600;
   font-display: swap;
 }
 
@@ -50,12 +57,9 @@
   --header-h: 68px;
   --space: clamp(3.5rem, 8vw, 6.5rem);
 
-  --font: 'Schibsted Grotesk', system-ui, sans-serif;
-  --display: var(--font);
-  --heavy: 800;
-  --wide: 100%;
-  --tight: -0.035em;
-  --k: 1;
+  --font: 'Stack Sans Text', system-ui, sans-serif;
+  --display: 'Stack Sans Notch', 'Stack Sans Text', system-ui, sans-serif;
+  --tight: -0.03em; /* letter spacing of the largest type; half of it at smaller sizes */
 }
 
 :root[data-theme='light'] {
@@ -90,7 +94,7 @@ body {
   overflow-x: clip;
   background: var(--bg);
   color: var(--text);
-  font: 1.09375rem/1.55 var(--font);
+  font: 320 1.0625rem/1.55 var(--font);
 }
 
 main {
@@ -116,8 +120,7 @@ h2,
 h3,
 .display {
   font-family: var(--display);
-  font-weight: var(--heavy);
-  font-stretch: var(--wide);
+  font-weight: 700;
   letter-spacing: calc(var(--tight) / 2);
 }
 
@@ -129,17 +132,17 @@ h3 {
 }
 
 h1 {
-  font-size: calc(var(--k) * clamp(2.75rem, 6.6vw, 5.25rem));
+  font-size: clamp(2.75rem, 6.6vw, 5.25rem);
   letter-spacing: var(--tight);
 }
 
 h2 {
-  font-size: calc(var(--k) * clamp(2rem, 3.9vw, 3.1rem));
+  font-size: clamp(2rem, 3.9vw, 3.1rem);
   letter-spacing: var(--tight);
 }
 
 h3 {
-  font-size: calc(var(--k) * 1.4rem);
+  font-size: 1.4rem;
   line-height: 1.15;
 }
 
@@ -253,7 +256,7 @@ a:hover {
 
 .btn {
   display: inline-block;
-  padding: 0.85rem 1.5rem;
+  padding: 0.85rem 1.35rem;
   border: 2px solid var(--ball);
   border-radius: var(--radius);
   background: var(--ball);
