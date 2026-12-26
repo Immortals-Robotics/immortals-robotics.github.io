@@ -6,7 +6,7 @@ Static site built with [Astro](https://astro.build). No client framework; the on
 
 ## Develop
 
-Requires Node.js 22 (20.3+ works).
+Requires Node.js 24 (22.23.4+ works).
 
 ```bash
 npm ci

@@ -6,7 +6,9 @@ import PageHeader from '../components/PageHeader.astro';
 import { ordinal } from '../data/format';
 
 // Newest first; within a year, the file's order.
-const results = (await getCollection('achievements')).map(({ data }) => data).sort((a, b) => b.year - a.year);
+const results = (await getCollection('achievements'))
+  .map(({ data }) => data)
+  .sort((a, b) => b.year - a.year || a.position - b.position);
 ---
 
 <Layout
