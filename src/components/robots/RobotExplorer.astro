@@ -45,7 +45,7 @@ const ROBOTS = [
   <div class="stage">
     <Picture src={poster} alt="Our 2026 robot in its black cover, with coloured dots on top" formats={['avif', 'webp']} widths={[600, 1176]} sizes="(min-width: 900px) 60vw, 100vw" />
     <canvas tabindex="0" role="img" aria-label="3D model of the robot. Drag or use the arrow keys to turn it."></canvas>
-    <Picture pictureAttributes={{ class: 'next' }} src={next} alt="Our 2027 robot in the dark, with a little light on its edges, wheels and dribbler" formats={['avif', 'webp']} widths={[900, 1600]} sizes="(min-width: 900px) 90vw, 160vw" />
+    <Picture pictureAttributes={{ class: 'next' }} src={next} alt="Our 2027 robot in the dark, with its camera, a lit display strip, marker dots, wheels and dribbler just visible" formats={['avif', 'webp']} widths={[900, 1600]} sizes="(min-width: 900px) 90vw, 160vw" />
   </div>
   <div class="wrap panel">
     <div class="years" role="group" aria-label="Robot">
@@ -77,7 +77,7 @@ const ROBOTS = [
         const robot = robots.find((r) => r.year === year);
         this.classList.toggle('is-next', !robot);
         parts.inert = !robot;
-        text.textContent = robot ? robot.text[part] : 'Our next robot. You can see the rest of it here once it has played.';
+        text.textContent = robot ? robot.text[part] : 'Our next robot, still in development. The 3D view comes once it has played.';
         if (!robot || !view) return;
         try {
           await view.show(robot.model, part);
