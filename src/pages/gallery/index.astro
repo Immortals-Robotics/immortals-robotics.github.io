@@ -1,8 +1,10 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
-import Album from '../../components/gallery/Album.astro';
-import Lightbox from '../../components/gallery/Lightbox.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import PhotoRows from '../../components/PhotoRows.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import FormattedDate from '../../components/FormattedDate.astro';
 
 // By `order`, then newest first; undated albums go last.
 const albums = (await getCollection('gallery')).sort(
@@ -15,55 +17,48 @@ const albums = (await getCollection('gallery')).sort(
   description="Photos of the Immortals RoboCup Small Size League team at competitions, with our robots and other teams."
   image={albums[0].data.photos[0].src}
 >
-  <div class="container page-header">
-    <span class="eyebrow">Gallery</span>
-    <h1>Photos from the field</h1>
-    <p>Competitions, award ceremonies and the people and robots behind Immortals.</p>
-  </div>
-
-  <div class="container">
-    <nav class="albums-nav" aria-label="Albums">
-      <ul role="list">
-        {
-          albums.map((album) => (
-            <li>
-              <a class="chip" href={`#${album.id}`}>
-                {album.data.title}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
+  <PageHeader title="Gallery" view="760 594 300 60">
+    <nav aria-label="Albums">
+      {albums.map(({ id, data }) => <a href={`#${id}`}>{data.title}</a>)}
     </nav>
+  </PageHeader>
 
-    {albums.map((album) => <Album album={album} />)}
+  <div class="wrap section">
+    {
+      albums.map(({ id, data }) => (
+        <section id={id} aria-labelledby={`${id}-title`}>
+          <div class="head">
+            <h2 id={`${id}-title`}>{data.title}</h2>
+            <p class="muted">
+              {data.description && `${data.description}${data.date ? ', ' : ''}`}{data.date && <FormattedDate date={data.date} format="month" />}
+            </p>
+          </div>
+          <PhotoRows photos={data.photos} group={id} />
+        </section>
+      ))
+    }
   </div>
 
   <Lightbox />
 </Layout>
 
 <style>
-  .albums-nav {
-    margin-bottom: clamp(2rem, 5vw, 3rem);
-  }
-
-  .albums-nav ul {
+  nav {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
-    padding: 0;
-    list-style: none;
+    gap: 0.5rem 1.5rem;
+    margin-top: 1.5rem;
   }
 
-  .chip {
-    padding: 0.35rem 0.85rem;
-    font-size: 0.9rem;
-    text-decoration: none;
-    transition: background-color 0.15s, color 0.15s;
+  nav a {
+    padding-block: 0.35rem;
   }
 
-  .chip:hover {
-    background: var(--accent-bg);
-    color: var(--on-accent);
+  section + section {
+    margin-top: var(--space);
+  }
+
+  .head {
+    margin-bottom: 1.25rem;
   }
 </style>

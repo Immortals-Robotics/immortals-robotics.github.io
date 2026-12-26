@@ -1,21 +1,44 @@
 # Competition results, newest first. Schema: src/content.config.ts (achievements)
-# TODO(content pass): every entry below was migrated from the old site and needs
-# verifying. Several awards on the old page looked like template filler.
+# Sources: league and organizer result pages, and Ali's awards page (lordhippo.com) for 2009 to 2016,
+# unless an entry says UNCONFIRMED.
+#
+# UNCONFIRMED = best guess, not yet checked by Ali against the team's records. Drop the comment
+# once it is. Not listed at all, because the placing was only worked out from other teams' results:
+#   2026 German Open 4th, 2025 Schubert Cup 3rd
+
+- id: schubert-cup-2026
+  year: 2026
+  event: Schubert Cup 2026
+  location: Crailsheim, Germany
+  result: Participated
+
+- id: german-open-2026
+  year: 2026
+  event: RoboCup German Open 2026
+  location: Cologne, Germany
+  result: Semi-final
 
 - id: german-open-2025
   year: 2025
   event: RoboCup German Open 2025
-  place: 2
-  highlight: true
-  # TODO: old site said 2025, but the trophy photo (assets/trophies) says 2024.
-  # Confirm whether this is a separate result or a typo.
+  location: Nuremberg, Germany
+  result: Participated
+
+- id: robocup-2024
+  year: 2024
+  event: RoboCup 2024
+  location: Eindhoven, Netherlands
+  division: Division A
+  result: Tied 5th
 
 - id: german-open-2024
   year: 2024
   event: RoboCup German Open 2024
+  location: Kassel, Germany
   place: 2
+  photo: ../assets/trophies/german-open-2024-2nd-place.jpg
+  photoAlt: Glass trophy for 2nd place, Small Size League, RoboCup German Open 2024
   highlight: true
-  # Source: trophy photo "RoboCup German Open 2024, 2nd place, Small Size League".
 
 - id: robocup-2023
   year: 2023
@@ -23,35 +46,51 @@
   location: Bordeaux, France
   division: Division A
   place: 3
-  awards:
-    - Technical Challenge finalist # TODO verify
+  photo: ../assets/trophies/robocup-2023-3rd-place.jpg
+  photoAlt: RoboCup 2023 Small Size League Division A 3rd place trophy
+  report: robocup-2023
   highlight: true
-
-- id: robocup-2021
-  year: 2021
-  event: RoboCup 2021
-  awards:
-    - Technical Innovation Award # TODO verify
-  result: Participated
 
 - id: robocup-2018
   year: 2018
   event: RoboCup 2018
-  result: Top 5 # TODO verify
+  location: Montréal, Canada
+  division: Division A
+  result: Tied 5th
 
-- id: robocup-2015
-  year: 2015
-  event: RoboCup 2015
-  awards:
-    - Best Teamwork Award # TODO verify
-  result: Participated
+- id: robocup-asia-pacific-2018
+  year: 2018
+  event: RoboCup Asia-Pacific 2018
+  location: Kish, Iran
+  place: 1
+  highlight: true
+  # UNCONFIRMED: from our 2023 paper only.
 
-- id: robocup-2012
-  year: 2012
-  event: RoboCup 2012
-  awards:
-    - Technical Challenge winner # TODO verify
-  result: Participated
+- id: robocup-2016
+  year: 2016
+  event: RoboCup 2016
+  location: Leipzig, Germany
+  result: Quarter-final
+
+- id: iranopen-2016
+  year: 2016
+  event: IranOpen 2016
+  place: 1
+
+- id: iranopen-2014
+  year: 2014
+  event: IranOpen 2014
+  place: 3
+
+- id: iranopen-2013
+  year: 2013
+  event: IranOpen 2013
+  place: 1
+
+- id: autcup-2013
+  year: 2013
+  event: AutCup 2013
+  place: 1
 
 - id: robocup-2011
   year: 2011
@@ -59,11 +98,44 @@
   location: Istanbul, Turkey
   place: 2
   awards:
-    - Best Robot Design Award # TODO verify
+    - 1st place, Extended Team Description Paper
+    - 2nd place, technical challenges
   highlight: true
+
+- id: irancellcup-2011
+  year: 2011
+  event: IrancellCup 2011
+  place: 1
+
+- id: robocup-2010
+  year: 2010
+  event: RoboCup 2010
+  location: Singapore
+  awards:
+    - 3rd place, technical challenges
+
+- id: autcup-2010
+  year: 2010
+  event: AutCup 2010
+  place: 1
+
+- id: khwarizmi-2010
+  year: 2010
+  event: Khwarizmi 2010
+  place: 1
 
 - id: robocup-2009
   year: 2009
   event: RoboCup 2009
   location: Graz, Austria
-  result: First RoboCup appearance
+  result: First RoboCup
+
+- id: khwarizmi-2009
+  year: 2009
+  event: Khwarizmi 2009
+  place: 2
+
+- id: iranopen-2009
+  year: 2009
+  event: IranOpen 2009
+  place: 3

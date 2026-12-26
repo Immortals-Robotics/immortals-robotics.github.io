@@ -1,98 +1,147 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { Image, Picture } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
-import MemberCard from '../components/team/MemberCard.astro';
+import PageHeader from '../components/PageHeader.astro';
+import RobotTop from '../components/RobotTop.astro';
+import JoinBand from '../components/JoinBand.astro';
+import { PATTERNS } from '../data/patterns';
+import teamPhoto from '../assets/gallery/fun/selfie-on-the-field.jpg';
+import photo2011 from '../assets/gallery/robocup-2011/team-photo.jpg';
 
-const members = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
-const current = members.filter((m) => !m.data.alumni);
-const alumni = members.filter((m) => m.data.alumni);
+const members = (await getCollection('team')).map(({ data }) => data).sort((a, b) => a.order - b.order);
+const groups = [
+  { title: 'Members', people: members.filter((m) => !m.alumni) },
+  { title: 'Alumni', people: members.filter((m) => m.alumni) },
+].filter(({ people }) => people.length > 0);
+
+const links = (m: CollectionEntry<'team'>['data']) =>
+  [
+    { label: 'GitHub', href: m.github },
+    { label: 'LinkedIn', href: m.linkedin },
+    { label: 'Website', href: m.website },
+  ].filter(({ href }) => href);
 ---
 
-<Layout title="Team" description="The people behind the Immortals RoboCup Small Size League team.">
-  <header class="container page-header">
-    <span class="eyebrow">Team</span>
-    <h1>The people behind the robots</h1>
-    <p>
-      Immortals is a team of computer and electrical engineers dedicated to advancing robotics
-      technology through the RoboCup Small Size League.
-    </p>
-  </header>
+<Layout
+  title="Team"
+  description="Who Immortals are, and how a small group of engineers has been competing in the RoboCup Small Size League since 2009."
+  image={teamPhoto}
+>
+  <PageHeader title="Team" view="920 -12 300 60">
+    <p>A small group of engineers building soccer robots since 2008.</p>
+  </PageHeader>
 
-  <section class="container" aria-labelledby="current-heading">
-    <h2 id="current-heading" class="visually-hidden">Current members</h2>
-    <ul class="grid members" role="list">
-      {
-        current.map((member) => (
-          <li>
-            <MemberCard member={member} />
-          </li>
-        ))
-      }
-    </ul>
-  </section>
+  <Picture
+    class="banner"
+    src={teamPhoto}
+    alt="Four team members with sandwiches and a robot, taking a selfie beside the competition field"
+    formats={['avif', 'webp']}
+    widths={[640, 960, 1280]}
+    sizes="100vw"
+    loading="eager"
+  />
 
   {
-    alumni.length > 0 && (
-      <section class="container alumni" aria-labelledby="alumni-heading">
-        <h2 id="alumni-heading">Alumni</h2>
-        <p class="muted">Former members who helped build Immortals.</p>
-        <ul class="grid members" role="list">
-          {alumni.map((member) => (
-            <li>
-              <MemberCard member={member} />
-            </li>
-          ))}
-        </ul>
+    groups.map(({ title, people }) => (
+      <section class="section" aria-label={title}>
+        <div class="wrap">
+          <h2>{title}</h2>
+          <ul class="people" role="list">
+            {people.map((m, i) => (
+              <li>
+                {m.photo ? (
+                  <Image src={m.photo} alt="" width={320} height={320} densities={[1, 2]} />
+                ) : (
+                  <RobotTop id={(i + 1) % PATTERNS.length} />
+                )}
+                <h3>{m.name}</h3>
+                {(m.role || m.area) && <p class="muted">{[m.role, m.area].filter(Boolean).join(', ')}</p>}
+                {links(m).length > 0 && (
+                  <p class="links">
+                    {links(m).map(({ href, label }) => (
+                      <a href={href} aria-label={`${m.name} on ${label}`}>
+                        {label}
+                      </a>
+                    ))}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
-    )
+    ))
   }
 
-  <section class="container">
-    <div class="join">
-      <div>
-        <h2>Want to join?</h2>
-        <p class="muted">We're always looking for talented people to join us.</p>
+  <section class="section story" aria-labelledby="story-title">
+    <div class="wrap split">
+      <div class="stack">
+        <h2 id="story-title">Since 2008</h2>
+        <p>
+          The first Immortals robots were built in 2008. After months of work they were ready for RoboCup 2009 in Graz,
+          Austria, our first international competition.
+        </p>
+        <p>
+          Two years later we finished second at RoboCup 2011 in Istanbul with redesigned robots. We won RoboCup Asia-Pacific
+          in 2018 and finished third at RoboCup 2023 in Bordeaux.
+        </p>
+        <p><a href="/results/">All results</a></p>
       </div>
-      <a class="btn" href="/contact/#join">How to join</a>
+      <figure>
+        <Picture
+          src={photo2011}
+          alt="Teams on stage in front of the RoboCup 2011 backdrop"
+          formats={['avif', 'webp']}
+          widths={[400, 640]}
+          sizes="(min-width: 960px) 570px, 100vw"
+        />
+        <figcaption class="muted">RoboCup 2011, Istanbul</figcaption>
+      </figure>
     </div>
   </section>
+
+  <JoinBand />
 </Layout>
 
 <style>
-  .members {
-    padding: 0;
-    list-style: none;
+  .banner {
+    width: 100%;
+    height: clamp(17rem, 46vw, 42rem);
+    object-fit: cover;
+    object-position: 50% 70%;
   }
 
-  .alumni {
-    margin-top: clamp(2.5rem, 6vw, 4rem);
+  .people {
+    --lid-edge: light-dark(transparent, #4a5f62); /* black on black otherwise */
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 2.5rem 2rem;
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
   }
 
-  .alumni > p {
-    margin-top: 0.4rem;
+  .people svg,
+  .people img {
+    width: 9rem;
+    height: 9rem;
+    margin-bottom: 1rem;
+    object-fit: cover;
   }
 
-  .alumni .members {
-    margin-top: 1.5rem;
-  }
-
-  .join {
+  .links {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem 2rem;
-    margin-top: clamp(2.5rem, 6vw, 4rem);
-    padding: clamp(1.25rem, 4vw, 2rem);
-    border-radius: var(--radius);
-    background: var(--surface-2);
+    gap: 1rem;
   }
 
-  .join h2 {
-    font-size: 1.5rem;
+  .story {
+    background: var(--soft);
   }
 
-  .join p {
-    margin-top: 0.35rem;
+  figure :global(img) {
+    width: 100%;
+  }
+
+  figcaption {
+    margin-top: 0.5rem;
   }
 </style>

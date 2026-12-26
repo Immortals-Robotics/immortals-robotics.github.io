@@ -1,0 +1,25 @@
+---
+// A robot seen from above, with its SSL marker pattern. Units are millimetres, so
+// it can be nested in a larger to-scale <svg> with x/y/width/height.
+import type { HTMLAttributes } from 'astro/types';
+import { PATTERNS } from '../data/patterns';
+
+interface Props extends Omit<HTMLAttributes<'svg'>, 'id'> {
+  id: number;
+  team?: 'blue' | 'yellow';
+  /** Heading in degrees; 0 faces up. */
+  heading?: number;
+}
+
+const { id, team = 'blue', heading = 0, ...rest } = Astro.props;
+const DOTS = [[-54.8, -35], [54.8, -35], [-35, 54.8], [35, 54.8]];
+const colour = (c: string) => (c === 'p' ? 'var(--mark-pink)' : 'var(--mark-green)');
+---
+
+<svg viewBox="-92 -92 184 184" aria-hidden="true" {...rest}>
+  <g transform={heading ? `rotate(${heading})` : undefined}>
+    <path d="M-71.2-55A90 90 0 1 0 71.2-55Z" fill="var(--black)" stroke="var(--lid-edge, none)" stroke-width="2"></path>
+    <circle r="25" fill={`var(--mark-${team})`}></circle>
+    {DOTS.map(([cx, cy], i) => <circle cx={cx} cy={cy} r="20" fill={colour(PATTERNS[id][i])} />)}
+  </g>
+</svg>

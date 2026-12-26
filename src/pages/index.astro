@@ -1,18 +1,297 @@
 ---
+import { getCollection } from 'astro:content';
+import { Picture } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
-import Hero from '../components/home/Hero.astro';
-import ResultsStrip from '../components/home/ResultsStrip.astro';
-import SslIntro from '../components/home/SslIntro.astro';
-import LatestNews from '../components/home/LatestNews.astro';
-import GalleryTeaser from '../components/home/GalleryTeaser.astro';
-import JoinBand from '../components/home/JoinBand.astro';
+import RobotTop from '../components/RobotTop.astro';
+import PhotoRows from '../components/PhotoRows.astro';
+import NewsList from '../components/NewsList.astro';
+import JoinBand from '../components/JoinBand.astro';
+import Lightbox from '../components/Lightbox.astro';
+import { ordinal } from '../data/format';
+import hero from '../assets/robots/hero.jpg';
+
+const podiums = (await getCollection('achievements', ({ data }) => data.highlight && !!data.place)).sort(
+  (a, b) => b.data.year - a.data.year,
+);
+
+const posts = (await getCollection('news', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+
+// The first photo of the first five albums.
+const photos = (await getCollection('gallery'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 5)
+  .map((album) => album.data.photos[0]);
 ---
 
 <Layout>
-  <Hero />
-  <ResultsStrip />
-  <SslIntro />
-  <LatestNews />
-  <GalleryTeaser />
+  <section class="hero on-field">
+    <Picture
+      src={hero}
+      formats={['avif', 'webp']}
+      widths={[800, 1200, 1800, 2400]}
+      sizes="(min-width: 1000px) max(100vw, 1700px), 225vw"
+      alt="Three black Immortals robots with coloured markers on top, facing an orange golf ball on the field"
+      loading="eager"
+      fetchpriority="high"
+    />
+    <div class="wrap">
+      <h1>Robots that play soccer on their own</h1>
+      <p class="lead">
+        Immortals is a RoboCup Small Size League team. We have been designing, building and programming our robots since
+        2008.
+      </p>
+      <p class="actions">
+        <a class="btn" href="/robots/">See the robots</a>
+        <a class="btn btn-line" href="/contact/">Join or sponsor</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="podiums on-black" aria-label="Podium finishes">
+    <div class="wrap">
+      <ol role="list">
+        {
+          podiums.map(({ data }) => (
+            <li>
+              <strong>{ordinal(data.place!)}</strong>
+              <span>{data.event}</span>
+              {data.location && <span class="muted">{data.location}</span>}
+            </li>
+          ))
+        }
+      </ol>
+      <p><a href="/results/">All results since 2009</a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <h2>Nobody steers them during a match</h2>
+      <div class="stack">
+        <p class="lead">
+          Cameras above the field track the ball and every robot. Each team's software gets those positions, decides what
+          to do and radios commands to its robots, many times a second.
+        </p>
+        <p>
+          The cameras know a robot by the dots on its lid. The centre dot is the team, blue or yellow. The four around it
+          are the robot's number.
+        </p>
+        <p><a href="/robots/#league">How the league works</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lids on-field" aria-label="Marker patterns for robots 0 to 7">
+    <ol role="list" class="wrap">
+      {
+        [0, 1, 2, 3, 4, 5, 6, 7].map((id) => (
+          <li>
+            <RobotTop id={id} />
+            {id}
+          </li>
+        ))
+      }
+    </ol>
+    <span class="ball" aria-hidden="true"></span>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="head">
+        <h2>At competitions</h2>
+        <a href="/gallery/">All photos</a>
+      </div>
+      <PhotoRows photos={photos} group="home" />
+    </div>
+  </section>
+
+  {
+    posts.length > 0 && (
+      <section class="section news">
+        <div class="wrap">
+          <div class="head">
+            <h2>News</h2>
+            <a href="/news/">All news</a>
+          </div>
+          <NewsList posts={posts} as="h3" />
+        </div>
+      </section>
+    )
+  }
+
   <JoinBand />
+  <Lightbox />
 </Layout>
+
+<script>
+  // The robots turn to face the ball, and the ball follows the pointer.
+  const band = document.querySelector<HTMLElement>('.lids')!;
+  const ball = band.querySelector<HTMLElement>('.ball')!;
+  const lids = [...band.querySelectorAll<SVGElement>('svg')];
+
+  function moveBall(x: number, y: number) {
+    ball.style.translate = `${x}px ${y}px`;
+    const origin = band.getBoundingClientRect();
+    for (const lid of lids) {
+      // The parent doesn't rotate, so its box gives a stable centre.
+      const box = lid.parentElement!.getBoundingClientRect();
+      const dx = origin.left + x - (box.left + box.width / 2);
+      const dy = origin.top + y - (box.top + box.width / 2);
+      lid.style.rotate = `${Math.atan2(dx, -dy)}rad`;
+    }
+  }
+
+  const rest = () => moveBall(band.clientWidth * 0.56, band.clientHeight - 36);
+  rest();
+  addEventListener('resize', rest);
+  band.addEventListener('pointermove', (e) => {
+    const origin = band.getBoundingClientRect();
+    moveBall(e.clientX - origin.left, e.clientY - origin.top);
+  });
+</script>
+
+<style>
+  /* ---------- Hero ---------- */
+
+  .hero {
+    position: relative;
+    display: grid;
+    align-items: center;
+    overflow: hidden;
+    min-height: min(calc(88svh - var(--header-h)), 46rem);
+  }
+
+  .hero :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 100% 50%;
+    /* Dissolve into the flat header colour. */
+    mask-image: linear-gradient(transparent, #000 7rem);
+  }
+
+  .hero .wrap {
+    position: relative;
+    padding-block: 3rem 5rem;
+  }
+
+  .hero h1 {
+    max-width: 11em;
+    font-size: clamp(2.3rem, 4.6vw, 4.1rem);
+  }
+
+  .hero .lead {
+    max-width: 32rem;
+    margin-top: 1.5rem;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  /* Text above, square end of the photo below. */
+  @media (max-width: 999px) {
+    .hero {
+      min-height: 0;
+    }
+
+    .hero :global(img) {
+      position: static;
+      height: auto;
+      aspect-ratio: 1.2;
+      mask-image: linear-gradient(transparent, #000 25%);
+    }
+
+    .hero .wrap {
+      order: -1;
+      padding-block: 2rem 0;
+    }
+  }
+
+  /* ---------- Podiums ---------- */
+
+  .podiums {
+    padding-block: clamp(2rem, 4vw, 3.25rem);
+  }
+
+  .podiums ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+    gap: 1.75rem 1.5rem;
+  }
+
+  .podiums li {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.4;
+  }
+
+  .podiums strong {
+    margin-bottom: 0.4rem;
+    font-family: var(--display);
+    font-size: clamp(2.75rem, 6vw, 4.75rem);
+    font-weight: 650;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .podiums p {
+    margin-top: 1.75rem;
+  }
+
+  /* ---------- Robot lids ---------- */
+
+  .lids {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(2.5rem, 6vw, 5rem) clamp(5rem, 8vw, 7rem);
+  }
+
+  .lids ol {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: clamp(1rem, 2.5vw, 2.25rem);
+  }
+
+  .lids li {
+    font-family: var(--display);
+    font-size: 1.5rem;
+    font-weight: 650;
+    text-align: center;
+  }
+
+  .lids svg {
+    width: 100%;
+    margin-bottom: 0.75rem;
+  }
+
+  .ball {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 26px;
+    height: 26px;
+    margin: -13px;
+    border-radius: 50%;
+    background: var(--ball);
+    pointer-events: none;
+  }
+
+  @media (max-width: 760px) {
+    .lids ol {
+      grid-template-columns: repeat(4, 1fr);
+      row-gap: 1.75rem;
+    }
+  }
+
+  .news {
+    padding-top: 0;
+  }
+</style>

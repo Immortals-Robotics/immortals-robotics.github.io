@@ -2,7 +2,7 @@
 
 Source for <https://immortals-robotics.github.io>, the website of Immortals, a RoboCup Small Size League team.
 
-Static site built with [Astro](https://astro.build). No client framework; the only JavaScript is the theme toggle, the mobile menu and the gallery lightbox.
+Static site built with [Astro](https://astro.build). No client framework; the only JavaScript is the theme toggle, the mobile menu, the photo viewer and the robot tops on the home page that turn to face the ball.
 
 ## Develop
 
@@ -28,12 +28,14 @@ src/
     gallery/*.yaml      one album per file
     achievements.yaml   competition results
     team.yaml           team members
-    publications.yaml   TDPs, papers, theses, software
+    publications.yaml   papers, open hardware and software
   content.config.ts     schemas for the above (build fails on invalid content)
   assets/               images, referenced from content files by relative path
   data/site.ts          site name, nav, social links, contact email
+  data/patterns.ts      SSL marker pattern per robot id
   layouts/Layout.astro  <head>, header, footer, theme handling
   styles/global.css     design tokens (light/dark) and shared classes
+  components/           shared pieces (RobotTop, FieldLines, PageHeader, …)
   pages/                routes
 public/                 files served as-is (favicon, robots.txt)
 docs/                   brand palette
@@ -57,12 +59,20 @@ Markdown body…
 
 **Photos**: put the files in `src/assets/gallery/<album>/` and list them in `src/content/gallery/<album>.yaml` with an `alt` text (and optional `caption`). Use kebab-case file names, no spaces.
 
-**Achievement, team member, publication**: add an entry to the corresponding YAML file; the comment at the top of each file shows the fields.
+**Achievement, team member, publication**: add an entry to the corresponding YAML file; the comment at the top of each file shows the fields. A result with a `photo` gets a large row, and `report` links it to a news post. Publications are listed on the Robots page.
 
 ### Images
 
 Put images in `src/assets/`, not `public/`. Astro resizes them and serves WebP/AVIF at the sizes each page needs. Keep originals reasonable (≤ 2560 px on the long edge, JPEG for photos). Phone photos in HEIC must be converted to JPEG first; browsers can't display HEIC.
 
-## Theming
+`assets/robots/hero.jpg` is `trio-with-ball.jpg` with the carpet extended to the left and graded to the brand teal. `--field` in `global.css` matches it, so change them together.
 
-Colours are CSS custom properties in `src/styles/global.css`, defined once for light and once for dark. Use the tokens (`var(--accent)`, `var(--surface)`, …) instead of hex values so both themes keep working. The visitor's OS setting picks the initial theme; the header button overrides it and is remembered.
+## Design
+
+Everything visual comes from the game: field teal, robot black and ball orange as flat full-width bands, real photos, field lines and robot marker patterns. The marker colours are only for robot tops.
+
+Colours are CSS custom properties in `src/styles/global.css`, with `light-dark()` holding both themes. Use the tokens instead of hex values. The visitor's OS setting picks the theme; the footer button overrides it and is remembered.
+
+Fonts (Saira, fixed at its widest, and Public Sans) are self-hosted subsets in `src/assets/fonts`. Both are under the SIL Open Font License.
+
+Old URLs (`/about/`, `/achievements/`, `/publications/`) redirect, see `astro.config.mjs`.

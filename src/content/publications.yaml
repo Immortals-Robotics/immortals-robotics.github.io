@@ -1,26 +1,93 @@
-# Papers, Team Description Papers (TDPs), theses, talks and software releases.
-# Schema: src/content.config.ts (publications). kind: tdp | etdp | paper | thesis | talk | software | other
-# TODO(content pass): these three were listed on the old Achievements page with
-# no authors/venue/link and look like placeholders. Replace with the real TDP
-# archive (one `tdp` entry per year with a PDF url) and real papers.
+# Papers, Team Description Papers (TDPs), theses, talks, open hardware and software, listed on the Robots page.
+# Schema: src/content.config.ts (publications). kind: tdp | etdp | paper | thesis | talk | software | hardware | other
+# TODO(content pass): the 2009 to 2011 papers are missing, including the 2011 Extended TDP.
 
-- id: path-planning-2022
-  title: Advanced Path Planning for Multi-Robot Systems
-  year: 2022
-  kind: paper
+- id: etdp-2024
+  title: Extended Team Description Paper
+  year: 2024
+  kind: etdp
+  authors: [A. Salehi, M. M. Shirazi, M. Tabasi, O. Najafi, A. Amoozandeh Nobaveh, M. Fazeli, M. Ghasemieh, M. Niknezhad, M. Talaeezadeh]
+  url: https://ssl.robocup.org/wp-content/uploads/2024/04/2024_ETDP_Immortals.pdf
 
-- id: ball-detection-2020
-  title: Vision-Based Ball Detection in Dynamic Environments
+- id: etdp-2023
+  title: Extended Team Description Paper
+  year: 2023
+  kind: etdp
+  authors: [A. Salehi, M. Tabasi, O. Najafi, A. Amoozandeh Nobaveh, M. Fazeli, M. Ghasemieh, M. Niknezhad, M. Talaeezadeh]
+  url: https://ssl.robocup.org/wp-content/uploads/2023/04/2023_ETDP_Immortals_2.pdf
+
+- id: etdp-2020
+  title: Extended Team Description Paper
   year: 2020
-  kind: paper
+  kind: etdp
+  authors: [O. Najafi, M. Ghasemieh, M. Khanloghi, A. Matin, A. Mohammadi, A. Torabian]
+  url: https://ssl.robocup.org/wp-content/uploads/2020/03/2020_ETDP_Immortals.pdf
 
-- id: strategy-optimization-2019
-  title: Real-time Strategy Optimization for Robot Soccer
+- id: etdp-2019
+  title: Extended Team Description Paper
   year: 2019
-  kind: paper
+  kind: etdp
+  authors: [O. Najafi, M. Ghasemieh, M. Khanloghi, A. Matin, A. Mohammadi, A. Torabian]
+  url: https://ssl.robocup.org/wp-content/uploads/2019/03/2019_ETDP_Immortals.pdf
+
+- id: tdp-2018
+  title: Team Description Paper
+  year: 2018
+  kind: tdp
+  authors: [O. Najafi, M. Ghasemieh, M. Khanloghi]
+  url: https://ssl.robocup.org/wp-content/uploads/2019/01/2018_TDP_Immortals.pdf
+
+- id: tdp-2016
+  title: Team Description Paper
+  year: 2016
+  kind: tdp
+  authors: [M. Niknezhad, A. Salehi, A. GhaziMirSaeed, A. Amouzandeh, M. Fazeli, M. Tabasi, M. Talaeezadeh]
+  url: https://ssl.robocup.org/wp-content/uploads/2019/01/2016_TDP_Immortals.pdf
+
+- id: tdp-2014
+  title: Team Description Paper
+  year: 2014
+  kind: tdp
+  authors: [M. Niknezhad, A. Salehi, A. GhaziMirSaeed, S. Salehi, M. Fazeli, M. Tabasi, M. Talaeezadeh]
+  url: https://ssl.robocup.org/wp-content/uploads/2019/01/2014_TDP_Immortals.pdf
+
+- id: etdp-2013
+  title: Extended Team Description Paper
+  year: 2013
+  kind: etdp
+  authors: [M. Niknezhad, A. Salehi, A. GhaziMirSaeed, S. Salehi, M. Fazeli, M. Tabasi, M. Talaeezadeh]
+  url: https://ssl.robocup.org/wp-content/uploads/2019/01/2013_ETDP_Immortals.pdf
+
+- id: tdp-2013
+  title: Team Description Paper
+  year: 2013
+  kind: tdp
+  authors: [M. Niknezhad, A. Salehi, A. GhaziMirSaeed, S. Salehi, M. Fazeli, M. Tabasi, M. Talaeezadeh]
+  url: https://ssl.robocup.org/wp-content/uploads/2019/01/2013_TDP_Immortals.pdf
+
+- id: etdp-2012
+  title: Extended Team Description Paper
+  year: 2012
+  kind: etdp
+  authors: [M. Niknezhad, A. Salehi, A. GhaziMirSaeed, E. Kamali, M. Fazeli, M. Tabasi, M. Talaeezadeh]
+  url: https://download.tigers-mannheim.de/tdps/soccer_smallsize__2012__Immortals__0.pdf
+
+- id: main-board
+  title: Main board
+  kind: hardware
+  url: https://github.com/Immortals-Robotics/MainBoard
+
+- id: motor-driver
+  title: Motor driver
+  kind: hardware
+  url: https://github.com/Immortals-Robotics/MotorDriver
+
+- id: mikona
+  title: Mikona, the kicker board
+  kind: hardware
+  url: https://github.com/Immortals-Robotics/Mikona
 
 - id: immortals-github
-  title: Immortals open-source code on GitHub
-  year: 2025 # TODO: set to the year of the release you want to highlight
+  title: All our repositories
   kind: software
   url: https://github.com/immortals-robotics

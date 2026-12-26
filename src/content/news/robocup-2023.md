@@ -6,27 +6,10 @@ cover: ../../assets/trophies/robocup-2023-3rd-place.jpg
 coverAlt: The RoboCup 2023 Small Size League Division A 3rd place trophy
 ---
 
-<!-- TODO(content pass): migrated from the old site; check facts (team count, tech list). -->
+<!-- TODO(content pass): add match reports, opponents and scores from someone who was there. -->
 
-We are thrilled to announce that the Immortals Robotics Team secured 3rd place at RoboCup 2023 in Bordeaux, France!
+We finished third in Division A at RoboCup 2023 in Bordeaux. The Small Size League had 19 teams that year, 7 of them in Division A, where the field is larger and each side plays with 11 robots.
 
-## Competition overview
+What we were working on that season, from the new main board and motor control to the move to behavior trees, is in our [2023 paper](https://ssl.robocup.org/wp-content/uploads/2023/04/2023_ETDP_Immortals_2.pdf).
 
-The competition was intense with 24 teams from around the world participating in the Small Size League. Our robots performed exceptionally well throughout the tournament, showcasing the hard work and innovation of our team members.
-
-## Technical achievement
-
-Our latest generation of robots featured several technical improvements:
-
-- Enhanced ball control mechanism
-- Improved obstacle avoidance algorithms
-- More efficient power management system
-- New strategic coordination software
-
-These advancements were crucial in our success at the competition.
-
-## Looking ahead
-
-This achievement motivates us to continue pushing the boundaries of what's possible in robot soccer. We're already planning improvements for the next competition and looking forward to climbing even higher on the podium.
-
-We would like to thank all our sponsors, supporters, and team members for making this success possible!
+Thank you to everyone who helped us get there.
