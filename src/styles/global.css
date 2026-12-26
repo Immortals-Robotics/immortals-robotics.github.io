@@ -10,12 +10,10 @@
   Brand palette (docs/brand-colors.png): #004146 #018076 #03BFB5 #949398 #EFF5F9
 */
 
-/* One family: headings and big numbers use `font-stretch: condensed`, the rest the normal width. */
 @font-face {
-  font-family: Archivo;
-  src: url('../assets/fonts/archivo.woff2') format('woff2');
-  font-weight: 400 750;
-  font-stretch: 75% 100%;
+  font-family: 'Schibsted Grotesk';
+  src: url('../assets/fonts/schibsted-grotesk.woff2') format('woff2');
+  font-weight: 400 700;
   font-display: swap;
 }
 
@@ -52,7 +50,7 @@
   --header-h: 68px;
   --space: clamp(3.5rem, 8vw, 6.5rem);
 
-  --font: Archivo, system-ui, sans-serif;
+  --font: 'Schibsted Grotesk', system-ui, sans-serif;
 }
 
 :root[data-theme='light'] {
@@ -111,26 +109,23 @@ svg {
 h1,
 h2,
 h3 {
-  font-weight: 750;
-  font-stretch: condensed;
-  line-height: 1.05;
-  letter-spacing: -0.005em;
-  word-spacing: 0.06em;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
 h1 {
-  font-size: clamp(2.6rem, 6vw, 4.75rem);
-  line-height: 1;
+  font-size: clamp(2.1rem, 5vw, 3.75rem);
 }
 
 h2 {
-  font-size: clamp(1.9rem, 3.8vw, 3rem);
+  font-size: clamp(1.6rem, 3.2vw, 2.4rem);
 }
 
 h3 {
-  font-size: 1.5rem;
-  line-height: 1.2;
+  font-size: 1.25rem;
+  line-height: 1.25;
 }
 
 p {
@@ -291,7 +286,7 @@ a:hover {
 
 .prose h2 {
   margin-top: 2em;
-  font-size: 1.9rem;
+  font-size: 1.6rem;
 }
 
 .prose h3 {
