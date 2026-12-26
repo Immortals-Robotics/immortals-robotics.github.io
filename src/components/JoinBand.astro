@@ -1,0 +1,25 @@
+---
+// Closing band: the two things we ask of visitors.
+import { mailto } from '../data/site';
+
+const SKILLS = 'mechanics, electronics, embedded, computer vision, machine learning or strategy';
+---
+
+<section class="section on-ball" aria-label="Join or sponsor">
+  <div class="wrap split">
+    <div id="join" class="stack">
+      <h2>Join the team</h2>
+      <p class="lead">
+        If you like robots and work on {SKILLS}, send us your CV and a short introduction.
+      </p>
+      <p><a class="btn" href={mailto('Joining Immortals')}>Apply by email</a></p>
+    </div>
+    <div id="sponsor" class="stack">
+      <h2>Sponsor us</h2>
+      <p class="lead">
+        Sponsors pay for new prototypes, specialised equipment and the trip to the next international competition.
+      </p>
+      <p><a class="btn" href={mailto('Sponsoring Immortals')}>Talk about sponsorship</a></p>
+    </div>
+  </div>
+</section>

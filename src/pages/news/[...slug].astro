@@ -1,0 +1,70 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import FormattedDate from '../../components/FormattedDate.astro';
+
+// URL contract: /news/<file name without .md>/
+export const getStaticPaths = (async () => {
+  const posts = await getCollection('news', ({ data }) => !data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  post: CollectionEntry<'news'>;
+}
+
+const { post } = Astro.props;
+const { title, date, author, summary, cover, coverAlt } = post.data;
+const { Content } = await render(post);
+---
+
+<Layout title={title} description={summary} image={cover} type="article">
+  <article>
+    <PageHeader title={title} view={false}>
+      <p><FormattedDate date={date} />, {author}</p>
+    </PageHeader>
+    <div class:list={['wrap section', { split: cover }]}>
+      <div class="prose">
+        <Content />
+        <p><a href="/news/">All news</a></p>
+      </div>
+      {
+        cover && (
+          <Picture
+            src={cover}
+            alt={coverAlt ?? ''}
+            formats={['avif', 'webp']}
+            widths={[400, 700, 1100]}
+            sizes="(min-width: 960px) 570px, 100vw"
+            loading="eager"
+          />
+        )
+      }
+    </div>
+  </article>
+</Layout>
+
+<style>
+  /* The cover stays beside the text on wide screens and leads on narrow ones. */
+  .split :global(picture) {
+    align-self: start;
+  }
+
+  .split :global(img) {
+    width: 100%;
+  }
+
+  @media (max-width: 960px) {
+    .split :global(picture) {
+      order: -1;
+    }
+
+    .split :global(img) {
+      max-height: 70vh;
+      object-fit: cover;
+    }
+  }
+</style>

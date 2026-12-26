@@ -1,0 +1,17 @@
+---
+// Division A field markings, in centimetres (1200 × 900). Crop with viewBox.
+// Line width is exaggerated so it survives scaling down.
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'svg'>;
+
+const { viewBox = '-20 -20 1240 940', ...rest } = Astro.props;
+---
+
+<svg viewBox={viewBox} {...rest}>
+  <g fill="none" stroke="#fff" stroke-width="3">
+    <path d="M0 0H1200V900H0ZM600 0V900M0 270H180V630H0M1200 270H1020V630H1200"></path>
+    <circle cx="600" cy="450" r="50"></circle>
+    <path d="M0 360H-18V540H0M1200 360H1218V540H1200"></path>
+  </g>
+  <slot />
+</svg>

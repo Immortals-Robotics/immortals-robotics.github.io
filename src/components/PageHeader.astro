@@ -1,0 +1,65 @@
+---
+// Field-coloured band at the top of every inner page. `view` picks which part of
+// the field markings (a FieldLines viewBox, about 5:1) shows behind it; keep the lines to the
+// right of the text. The `field` slot draws onto the field.
+import FieldLines from './FieldLines.astro';
+
+interface Props {
+  title: string;
+  /** false for a plain band. */
+  view?: string | false;
+}
+
+const { title, view = '380 420 300 60' } = Astro.props;
+---
+
+<header class="page-header on-field">
+  {
+    view && (
+      <FieldLines class="lines" viewBox={view} preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+        <slot name="field" />
+      </FieldLines>
+    )
+  }
+  <div class="wrap">
+    <h1>{title}</h1>
+    <slot />
+  </div>
+</header>
+
+<style>
+  .page-header {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(2.5rem, 6vw, 5rem) clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  .lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .lines :global(g) {
+    opacity: 0.3;
+  }
+
+  /* No room beside the text on phones, so the lines run faintly behind it. */
+  @media (max-width: 760px) {
+    .lines :global(g) {
+      opacity: 0.13;
+    }
+  }
+
+  .wrap {
+    position: relative;
+  }
+
+  .wrap > :global(p) {
+    max-width: 52ch;
+    margin-top: 1.25rem;
+    font-size: clamp(1.125rem, 1.6vw, 1.3rem);
+    line-height: 1.5;
+  }
+</style>

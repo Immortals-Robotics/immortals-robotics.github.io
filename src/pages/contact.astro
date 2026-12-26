@@ -1,0 +1,37 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import JoinBand from '../components/JoinBand.astro';
+import { SITE, SOCIALS, mailto } from '../data/site';
+---
+
+<Layout
+  title="Contact"
+  description="Get in touch with the Immortals RoboCup team: questions, joining the team, or sponsorship."
+>
+  <PageHeader title="Contact" view="760 594 300 60">
+    <p>Questions about the robots, the code or RoboCup are welcome, from other teams too.</p>
+    <a class="email" href={mailto()}>{SITE.email}</a>
+    <ul role="list">
+      {SOCIALS.map(({ href, label }) => <li><a href={href}>{label}</a></li>)}
+    </ul>
+  </PageHeader>
+  <JoinBand />
+</Layout>
+
+<style>
+  .email {
+    display: inline-block;
+    margin-top: 2rem;
+    font-family: var(--display);
+    font-size: clamp(1.1rem, 3.6vw, 2.4rem);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  ul {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+  }
+</style>
