@@ -3,7 +3,7 @@
 // near it, then loads robot-view.ts and one model (about 0.4 MB); the other model on demand.
 import { Picture } from 'astro:assets';
 import poster from '../../assets/robots/robot-2026-poster.png';
-import next from '../../assets/robots/robot-2027-teaser.png';
+import model2027 from '../../assets/robots/models/2027.robot?url';
 import model2026 from '../../assets/robots/models/2026.robot?url';
 import model2011 from '../../assets/robots/models/2011.robot?url';
 
@@ -38,6 +38,12 @@ const ROBOTS = [
         'One large board does everything: a Spartan-3 FPGA controls the motors, and commands come in over a 2.4 GHz radio. The battery stands upright at the back.',
     },
   },
+  {
+    // Still in development: only its outside, in the dark, and no parts to pick.
+    year: 2027,
+    model: { url: model2027, dots: 133.15, night: true },
+    text: { whole: 'Our next robot, still in development. More of it comes out of the dark once it has played.' },
+  },
 ];
 ---
 
@@ -45,12 +51,10 @@ const ROBOTS = [
   <div class="stage">
     <Picture src={poster} alt="Our 2026 robot in its black cover, with coloured dots on top" formats={['avif', 'webp']} widths={[600, 1176]} sizes="(min-width: 900px) 60vw, 100vw" />
     <canvas tabindex="0" role="img" aria-label="3D model of the robot. Drag or use the arrow keys to turn it."></canvas>
-    <Picture pictureAttributes={{ class: 'next' }} src={next} alt="Our 2027 robot in the dark, with its camera, a lit display strip, marker dots, wheels and dribbler just visible" formats={['avif', 'webp']} widths={[900, 1600]} sizes="(min-width: 900px) 90vw, 160vw" />
   </div>
   <div class="wrap panel">
     <div class="years" role="group" aria-label="Robot">
-      {[2011, 2026].map((year) => <button type="button" data-year={year} aria-pressed={year === 2026 ? 'true' : 'false'}>{year}</button>)}
-      <button type="button" data-year="2027" aria-pressed="false">2027</button>
+      {[2011, 2026, 2027].map((year) => <button type="button" data-year={year} aria-pressed={year === 2026 ? 'true' : 'false'}>{year}</button>)}
     </div>
     <div class="parts" role="group" aria-label="Part">
       {Object.entries(PARTS).map(([key, label], i) => <button type="button" data-part={key} aria-pressed={i ? 'false' : 'true'}>{label}</button>)}
@@ -62,7 +66,7 @@ const ROBOTS = [
 <script>
   import type { Robot, RobotView, ViewName } from './robot-view';
 
-  type Entry = { year: number; model: Robot; text: Record<ViewName, string> };
+  type Entry = { year: number; model: Robot; text: { whole: string } & Partial<Record<ViewName, string>> };
 
   class RobotExplorer extends HTMLElement {
     connectedCallback() {
@@ -72,16 +76,16 @@ const ROBOTS = [
       let year = robots[0].year, part: ViewName = 'whole', view: RobotView | undefined;
 
       const update = async () => {
+        const robot = robots.find((r) => r.year === year)!, shown = robot.text[part] ? part : 'whole';
         for (const b of this.querySelectorAll<HTMLButtonElement>('button'))
-          b.setAttribute('aria-pressed', String(b.dataset.year === String(year) || b.dataset.part === part));
-        const robot = robots.find((r) => r.year === year);
-        this.classList.toggle('is-next', !robot);
-        parts.inert = !robot;
-        text.textContent = robot ? robot.text[part] : 'Our next robot, still in development. The 3D view comes once it has played.';
-        if (!robot || !view) return;
+          b.setAttribute('aria-pressed', String(b.dataset.year === String(year) || b.dataset.part === shown));
+        parts.inert = !robot.text.wheels;
+        text.textContent = robot.text[shown]!;
+        if (!view) return;
         try {
-          await view.show(robot.model, part);
+          await view.show(robot.model, shown);
           this.classList.add('is-live');
+          this.classList.toggle('is-night', !!robots.find((r) => r.year === year)!.model.night);
         } catch (e) {
           console.error(e); // the picture stays
         }
@@ -114,10 +118,11 @@ const ROBOTS = [
     display: block;
     position: relative;
     overflow: clip;
+    transition: background-color 0.5s;
   }
 
-  .is-next {
-    background: #08110f; /* the edge colour of robot-2027-teaser.png */
+  .is-night {
+    background: #08110f;
   }
 
   .stage {
@@ -153,22 +158,8 @@ const ROBOTS = [
     opacity: 1;
   }
 
-  .is-live .stage > :global(picture:not(.next)),
-  .is-next .stage > :global(picture:not(.next)),
-  .is-next canvas,
-  .explorer:not(.is-next) :global(.next) {
+  .is-live .stage > :global(picture) {
     visibility: hidden;
-  }
-
-  /* A picture, so the design itself is not on the site. Framed like the 3D view. */
-  .stage > :global(.next) {
-    inset: auto auto auto 50%;
-    top: 50%;
-    width: auto;
-    max-width: none;
-    height: min(100%, 100vw / 1.09);
-    aspect-ratio: 1.6;
-    translate: -50% -50%;
   }
 
   .panel {
@@ -221,7 +212,7 @@ const ROBOTS = [
     display: none;
   }
 
-  .is-next .parts {
+  .parts[inert] {
     opacity: 0.35;
   }
 
@@ -235,13 +226,9 @@ const ROBOTS = [
       mask-image: linear-gradient(90deg, transparent 20%, #000 40%);
     }
 
-    .stage > :global(picture:not(.next)) {
+    .stage > :global(picture) {
       left: 24%;
       width: 76%;
-    }
-
-    .stage > :global(.next) {
-      left: 62%;
     }
 
     .panel {
