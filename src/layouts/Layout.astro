@@ -1,9 +1,10 @@
 ---
 // Base layout for every page: <head> metadata, header/nav, theme toggle, footer.
 import '../styles/global.css';
-import { Image, getImage } from 'astro:assets';
+import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
-import logo from '../assets/brand/logo.png';
+import logo from '../assets/brand/logo.svg';
+import mark from '../assets/brand/mark.svg';
 import defaultOgImage from '../assets/robots/hero.jpg';
 import displayFont from '../assets/fonts/stack-sans-notch.woff2?url';
 import textFont from '../assets/fonts/stack-sans-text.woff2?url';
@@ -68,7 +69,7 @@ const path = Astro.url.pathname;
     <header class="site-header on-field">
       <div class="wrap">
         <a class="brand display" href="/" aria-label={`${SITE.fullName} home`}>
-          <Image src={logo} alt="" width={44} height={44} densities={[1, 2]} loading="eager" />
+          <img src={mark.src} alt="" width="62" height="46" />
           <span>{SITE.name}</span>
         </a>
 
@@ -92,10 +93,12 @@ const path = Astro.url.pathname;
 
     <footer class="site-footer on-black">
       <div class="wrap">
-        <div>
-          <strong class="display">{SITE.fullName}</strong>
-          <p class="muted">{SITE.tagline}</p>
-          <p><a href={mailto()}>{SITE.email}</a></p>
+        <div class="footer-brand">
+          <img src={logo.src} alt={SITE.fullName} width="233" height="210" loading="lazy" />
+          <div>
+            <p class="muted">{SITE.tagline}</p>
+            <p><a href={mailto()}>{SITE.email}</a></p>
+          </div>
         </div>
         <nav aria-label="Footer">
           {NAV.map(({ href, label }) => <a href={href}>{label}</a>)}
@@ -253,8 +256,11 @@ const path = Astro.url.pathname;
     gap: 2.5rem 4rem;
   }
 
-  .site-footer strong {
-    font-size: 1.5rem;
+  .footer-brand {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1.5rem 2.5rem;
   }
 
   .site-footer p + p {
@@ -270,6 +276,7 @@ const path = Astro.url.pathname;
 
   .footer-side {
     display: grid;
+    align-content: start;
     gap: 0.35rem;
     justify-items: start;
   }
