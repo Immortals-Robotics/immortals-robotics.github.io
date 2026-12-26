@@ -123,12 +123,15 @@ const robots = [
 </Layout>
 
 <script>
-  // The robots turn to face the ball, and the ball follows the pointer.
+  // The robots turn to face the ball, and the ball follows the pointer. On touch screens the ball can be
+  // dragged from itself or the robots, and goes where the band is tapped; `touch-action` below has the rest.
   const band = document.querySelector<HTMLElement>('.lids')!;
   const ball = band.querySelector<HTMLElement>('.ball')!;
   const lids = [...band.querySelectorAll<SVGElement>('svg')];
 
   function moveBall(x: number, y: number) {
+    x = Math.max(0, Math.min(band.clientWidth, x)); // a finger can leave the band
+    y = Math.max(0, Math.min(band.clientHeight, y));
     ball.style.translate = `${x}px ${y}px`;
     const origin = band.getBoundingClientRect();
     for (const lid of lids) {
@@ -143,10 +146,12 @@ const robots = [
   const rest = () => moveBall(band.clientWidth * 0.56, band.clientHeight - 36);
   rest();
   addEventListener('resize', rest);
-  band.addEventListener('pointermove', (e) => {
+  const follow = (e: PointerEvent) => {
     const origin = band.getBoundingClientRect();
     moveBall(e.clientX - origin.left, e.clientY - origin.top);
-  });
+  };
+  band.addEventListener('pointerdown', follow);
+  band.addEventListener('pointermove', follow);
 </script>
 
 <style>
@@ -349,9 +354,11 @@ const robots = [
     margin-bottom: clamp(2rem, 4vw, 3.25rem);
   }
 
+  /* Up and down scrolls the page, except on the ball and the robots. */
   .lids {
     position: relative;
     overflow: hidden;
+    touch-action: pan-y;
     padding-block: clamp(2.5rem, 6vw, 5rem) clamp(5rem, 8vw, 7rem);
   }
 
@@ -380,7 +387,21 @@ const robots = [
     margin: -13px;
     border-radius: 50%;
     background: var(--ball);
-    pointer-events: none;
+    touch-action: none;
+  }
+
+  /* Larger than it looks, for fingers. */
+  .ball::after {
+    content: '';
+    position: absolute;
+    inset: -20px;
+  }
+
+  /* On phones the robots fill the screen's width, so there they scroll. */
+  @media (min-width: 761px) {
+    .lids ol {
+      touch-action: none;
+    }
   }
 
   @media (max-width: 760px) {
