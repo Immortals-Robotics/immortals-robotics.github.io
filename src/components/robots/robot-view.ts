@@ -123,7 +123,8 @@ vec3 studio(vec3 d, float s) {
 }
 void main() {
   vec3 n = normalize(normal), v = normalize(eye - at);
-  if (dot(n, v) < 0.) n = -n;
+  float away = dot(n, v); // smoothed normals tip over the horizon a little at outlines; only a real back side is turned round
+  if (away < 0.) n = away > -.3 ? normalize(n - v * away) : -n;
   vec3 sun = normalize(vec3(-.45, .8, -.6));
   float metal = paint.a, shade = ao * ao * (3. - 2. * ao);
   float key = max(dot(n, sun), 0.) * smoothstep(.15, .75, ao);
