@@ -65,10 +65,7 @@ const robots = [
   </section>
 
   <section class="robots on-field" aria-labelledby="robots-title">
-    <div class="wrap">
-      <h2 id="robots-title">Our robots</h2>
-      <a class="btn" href="/robots/#2026">Open them in 3D</a>
-    </div>
+    <h2 id="robots-title" class="wrap">Our robots</h2>
     <ul role="list">
       {
         robots.map(({ year, text, src, alt }) => (
@@ -82,6 +79,7 @@ const robots = [
         ))
       }
     </ul>
+    <p class="more"><a class="btn" href="/robots/">More about our robots</a></p>
   </section>
 
   <section class="section" aria-labelledby="match-title">
@@ -241,12 +239,11 @@ const robots = [
 
   /* ---------- Robots ---------- */
 
-  .robots .wrap {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem 2rem;
+  .robots {
+    --night: #08110f; /* as dark as the 2027 robot on the Robots page: it isn't finished */
+  }
+
+  .robots h2 {
     padding-block: clamp(2rem, 4vw, 3.25rem) 0.5rem;
   }
 
@@ -256,7 +253,7 @@ const robots = [
       position: relative;
     }
 
-    .robots .wrap {
+    .robots h2 {
       position: absolute;
       inset: 0 0 auto;
       z-index: 1;
@@ -306,9 +303,15 @@ const robots = [
     margin-top: 0.35rem;
   }
 
-  /* As dark as on the Robots page: it isn't finished. */
-  .robot-2027 {
-    background: #08110f;
+  .robot-2027,
+  .more {
+    background: var(--night);
+  }
+
+  .more {
+    max-width: none;
+    padding: 1.5rem var(--gutter);
+    text-align: center;
   }
 
   @media (max-width: 759px) {
