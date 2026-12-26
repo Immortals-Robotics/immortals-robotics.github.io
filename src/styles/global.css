@@ -11,9 +11,16 @@
 */
 
 @font-face {
-  font-family: 'Schibsted Grotesk';
-  src: url('../assets/fonts/schibsted-grotesk.woff2') format('woff2');
-  font-weight: 400 700;
+  font-family: 'Stack Sans Notch';
+  src: url('../assets/fonts/stack-sans-notch.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Stack Sans Text';
+  src: url('../assets/fonts/stack-sans-text.woff2') format('woff2');
+  font-weight: 300 600;
   font-display: swap;
 }
 
@@ -50,7 +57,9 @@
   --header-h: 68px;
   --space: clamp(3.5rem, 8vw, 6.5rem);
 
-  --font: 'Schibsted Grotesk', system-ui, sans-serif;
+  --font: 'Stack Sans Text', system-ui, sans-serif;
+  --display: 'Stack Sans Notch', 'Stack Sans Text', system-ui, sans-serif;
+  --tight: -0.03em; /* letter spacing of the largest type; half of it at smaller sizes */
 }
 
 :root[data-theme='light'] {
@@ -85,7 +94,7 @@ body {
   overflow-x: clip;
   background: var(--bg);
   color: var(--text);
-  font: 1.0625rem/1.6 var(--font);
+  font: 320 1.0625rem/1.55 var(--font);
 }
 
 main {
@@ -108,24 +117,33 @@ svg {
 
 h1,
 h2,
-h3 {
+h3,
+.display {
+  font-family: var(--display);
   font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.025em;
+  letter-spacing: calc(var(--tight) / 2);
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.02;
   text-wrap: balance;
 }
 
 h1 {
-  font-size: clamp(2.1rem, 5vw, 3.75rem);
+  font-size: clamp(2.75rem, 6.6vw, 5.25rem);
+  letter-spacing: var(--tight);
 }
 
 h2 {
-  font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+  font-size: clamp(2rem, 3.9vw, 3.1rem);
+  letter-spacing: var(--tight);
 }
 
 h3 {
-  font-size: 1.25rem;
-  line-height: 1.25;
+  font-size: 1.4rem;
+  line-height: 1.15;
 }
 
 p {
@@ -190,8 +208,8 @@ a:hover {
 }
 
 .lead {
-  font-size: clamp(1.125rem, 1.6vw, 1.3rem);
-  line-height: 1.5;
+  font-size: clamp(1.1875rem, 1.7vw, 1.4rem);
+  line-height: 1.45;
 }
 
 .muted {
@@ -238,13 +256,13 @@ a:hover {
 
 .btn {
   display: inline-block;
-  padding: 0.85rem 1.5rem;
+  padding: 0.85rem 1.35rem;
   border: 2px solid var(--ball);
   border-radius: var(--radius);
   background: var(--ball);
   color: var(--black);
   font-size: 1rem;
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.25;
   text-decoration: none;
   transition: background-color 0.15s, border-color 0.15s, color 0.15s;

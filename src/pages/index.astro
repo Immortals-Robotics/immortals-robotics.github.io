@@ -2,12 +2,11 @@
 import { getCollection } from 'astro:content';
 import { Picture } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
-import Cup from '../components/Cup.astro';
+import Place from '../components/Place.astro';
 import RobotTop from '../components/RobotTop.astro';
 import PhotoRows from '../components/PhotoRows.astro';
 import JoinBand from '../components/JoinBand.astro';
 import Lightbox from '../components/Lightbox.astro';
-import { ordinal } from '../data/format';
 import hero from '../assets/robots/hero.jpg';
 
 const podiums = (await getCollection('achievements', ({ data }) => data.highlight && !!data.place)).sort(
@@ -51,10 +50,7 @@ const photos = (await getCollection('achievements', ({ data }) => data.photos.le
         {
           podiums.map(({ data }) => (
             <li>
-              <strong>
-                <Cup place={data.place!} />
-                {ordinal(data.place!)}
-              </strong>
+              <Place place={data.place!} />
               <span>{data.event}</span>
               {data.location && <span class="muted">{data.location}</span>}
             </li>
@@ -86,7 +82,7 @@ const photos = (await getCollection('achievements', ({ data }) => data.photos.le
     <ol role="list" class="wrap">
       {
         [0, 1, 2, 3, 4, 5, 6, 7].map((id) => (
-          <li>
+          <li class="display">
             <RobotTop id={id} />
             {id}
           </li>
@@ -166,11 +162,11 @@ const photos = (await getCollection('achievements', ({ data }) => data.photos.le
 
   .hero h1 {
     max-width: 11em;
-    font-size: clamp(2.3rem, 4.6vw, 4.1rem);
+    font-size: clamp(2.25rem, 5.7vw, 5.2rem);
   }
 
   .hero .lead {
-    max-width: 32rem;
+    max-width: 34rem;
     margin-top: 1.5rem;
   }
 
@@ -218,15 +214,9 @@ const photos = (await getCollection('achievements', ({ data }) => data.photos.le
     line-height: 1.4;
   }
 
-  .podiums strong {
-    display: flex;
-    align-items: center;
-    gap: 0.16em;
-    margin-bottom: 0.4rem;
-    font-size: clamp(2.75rem, 6vw, 4.75rem);
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: -0.03em;
+  .podiums li > :global(strong) {
+    margin-bottom: 0.18em;
+    font-size: clamp(3.5rem, 7vw, 5.9rem);
   }
 
   .podiums p {
@@ -248,8 +238,7 @@ const photos = (await getCollection('achievements', ({ data }) => data.photos.le
   }
 
   .lids li {
-    font-size: 1.5rem;
-    font-weight: 700;
+    font-size: 1.75rem;
     text-align: center;
   }
 
