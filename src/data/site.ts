@@ -20,6 +20,7 @@ export const NAV: { href: string; label: string }[] = [
 export const SOCIALS: { href: string; label: string }[] = [
   { href: 'https://github.com/immortals-robotics', label: 'GitHub' },
   { href: 'https://www.instagram.com/immortals.robotics', label: 'Instagram' },
+  { href: 'https://www.youtube.com/@immortals-robotics', label: 'YouTube' },
 ];
 
 export const mailto = (subject?: string) =>
