@@ -1,5 +1,6 @@
 # Competition results, newest first. Schema: src/content.config.ts (achievements)
-# Sources: league and organizer result pages, unless an entry says UNCONFIRMED.
+# Sources: league and organizer result pages, and Ali's awards page (lordhippo.com) for 2009 to 2016,
+# unless an entry says UNCONFIRMED.
 #
 # UNCONFIRMED = best guess, not yet checked by Ali against the team's records. Drop the comment
 # once it is. Not listed at all, because the placing was only worked out from other teams' results:
@@ -75,32 +76,28 @@
   year: 2016
   event: IranOpen 2016
   place: 1
-  # UNCONFIRMED: from Ali's awards page only.
 
 - id: iranopen-2014
   year: 2014
   event: IranOpen 2014
   place: 3
-  # UNCONFIRMED: from Ali's awards page only.
 
 - id: iranopen-2013
   year: 2013
   event: IranOpen 2013
   place: 1
-  # UNCONFIRMED: from Ali's awards page only.
 
 - id: autcup-2013
   year: 2013
   event: AutCup 2013
   place: 1
-  # UNCONFIRMED: from Ali's awards page only.
 
 - id: robocup-2011
   year: 2011
   event: RoboCup 2011
   location: Istanbul, Turkey
   place: 2
-  awards: # UNCONFIRMED: from Ali's awards page only.
+  awards:
     - 1st place, Extended Team Description Paper
     - 2nd place, technical challenges
   highlight: true
@@ -109,7 +106,6 @@
   year: 2011
   event: IrancellCup 2011
   place: 1
-  # UNCONFIRMED: from Ali's awards page only.
 
 - id: robocup-2010
   year: 2010
@@ -117,19 +113,16 @@
   location: Singapore
   awards:
     - 3rd place, technical challenges
-  # UNCONFIRMED: from Ali's awards page only.
 
 - id: autcup-2010
   year: 2010
   event: AutCup 2010
   place: 1
-  # UNCONFIRMED: from Ali's awards page only.
 
 - id: khwarizmi-2010
   year: 2010
   event: Khwarizmi 2010
   place: 1
-  # UNCONFIRMED: from Ali's awards page only.
 
 - id: robocup-2009
   year: 2009
@@ -141,10 +134,8 @@
   year: 2009
   event: Khwarizmi 2009
   place: 2
-  # UNCONFIRMED: from Ali's awards page only.
 
 - id: iranopen-2009
   year: 2009
   event: IranOpen 2009
   place: 3
-  # UNCONFIRMED: from Ali's awards page only.
