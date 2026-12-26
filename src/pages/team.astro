@@ -4,33 +4,16 @@ import { Picture } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import RobotTop from '../components/RobotTop.astro';
-import PhotoRows from '../components/PhotoRows.astro';
-import Lightbox from '../components/Lightbox.astro';
 import JoinBand from '../components/JoinBand.astro';
 import { PATTERNS } from '../data/patterns';
 import teamPhoto from '../assets/gallery/fun/selfie-on-the-field.jpg';
 import photo2011 from '../assets/gallery/robocup-2011/team-photo.jpg';
-import demoErlangen from '../assets/gallery/demonstration/with-robotics-erlangen.jpg';
-import demoTwente from '../assets/gallery/demonstration/with-roboteam-twente.jpg';
 
 const members = (await getCollection('team')).map(({ data }) => data).sort((a, b) => a.order - b.order);
 const groups = [
   { title: 'Members', people: members.filter((m) => !m.alumni) },
   { title: 'Alumni', people: members.filter((m) => m.alumni) },
 ].filter(({ people }) => people.length > 0);
-
-const demo = [
-  {
-    src: demoErlangen,
-    alt: 'Immortals and Robotics Erlangen behind two pyramids of stacked robots, in front of a mural of a beetle',
-    caption: 'With Robotics Erlangen',
-  },
-  {
-    src: demoTwente,
-    alt: 'Immortals and RoboTeam Twente behind an arc of robots, in front of the same mural',
-    caption: 'With RoboTeam Twente',
-  },
-];
 
 const links = (m: CollectionEntry<'team'>['data']) =>
   [
@@ -123,17 +106,7 @@ const links = (m: CollectionEntry<'team'>['data']) =>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="demo-title">
-    <div class="wrap">
-      <div class="head">
-        <h2 id="demo-title">Demonstration at a cultural event</h2>
-      </div>
-      <PhotoRows photos={demo} group="demo" />
-    </div>
-  </section>
-
   <JoinBand />
-  <Lightbox />
 </Layout>
 
 <style>
