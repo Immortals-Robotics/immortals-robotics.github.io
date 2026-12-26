@@ -1,18 +1,14 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { getCollection } from 'astro:content';
 import { Picture } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import FieldLines from '../components/FieldLines.astro';
+import RobotExplorer from '../components/robots/RobotExplorer.astro';
 import RobotTop from '../components/RobotTop.astro';
 import lineup from '../assets/robots/lineup-row.jpg';
 
-// Current generation first, then newest year first; undated generations last.
-const robots = await Promise.all(
-  (await getCollection('robots'))
-    .sort((a, b) => Number(b.data.current) - Number(a.data.current) || (b.data.year ?? 0) - (a.data.year ?? 0))
-    .map(async (robot) => ({ ...robot, Content: (await render(robot)).Content })),
-);
+const robots = (await getCollection('robots')).sort((a, b) => b.data.year - a.data.year);
 
 // Dated entries newest first, then the rest in file order.
 const works = (await getCollection('publications')).sort(
@@ -51,34 +47,39 @@ const facing = (x: number, y: number) => (Math.atan2(BALL[0] - x, y - BALL[1]) *
     loading="eager"
   />
 
-  {
-    robots.map(({ id, data, Content }) => (
-      <section class="section" aria-labelledby={`robot-${id}`}>
-        <div class="wrap">
-          <div class="split">
-            <div class="stack">
-              <h2 id={`robot-${id}`}>
-                {data.name}
-                {data.year && ` (${data.year})`}
-              </h2>
-              <p class="lead">{data.summary}</p>
-            </div>
-            <div class="prose">
-              <Content />
-            </div>
-          </div>
-          {data.specs.length > 0 && (
-            <dl class="specs">
-              {data.specs.map(({ label, value }) => (
-                <div>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-          <div class="shots">
-            {data.images.map(({ src, alt }) => (
+  <RobotExplorer />
+
+  <section class="section" aria-labelledby="generations-title">
+    <div class="wrap">
+      <div class="split">
+        <h2 id="generations-title">Two generations</h2>
+        <p class="lead">
+          The 2026 robot keeps the motors, gears and wheels of the one from 2011. The electronics, the radio and the
+          dribbler are new.
+        </p>
+      </div>
+      <table class="specs">
+        <thead>
+          <tr>
+            <td></td>
+            {robots.map(({ data }) => <th scope="col">{data.year}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {
+            Object.keys(robots[0].data.specs).map((label) => (
+              <tr>
+                <th scope="row">{label}</th>
+                {robots.map(({ data }) => <td>{data.specs[label]}</td>)}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+      <figure>
+        <div class="shots">
+          {
+            robots.flatMap(({ data }) => data.images).map(({ src, alt }) => (
               <Picture
                 src={src}
                 alt={alt}
@@ -86,12 +87,13 @@ const facing = (x: number, y: number) => (Math.atan2(BALL[0] - x, y - BALL[1]) *
                 widths={[360, 560, 800].filter((w) => w <= src.width)}
                 sizes="(min-width: 760px) 420px, 100vw"
               />
-            ))}
-          </div>
+            ))
+          }
         </div>
-      </section>
-    ))
-  }
+        <figcaption class="muted">The 2011 robots.</figcaption>
+      </figure>
+    </div>
+  </section>
 
   <section id="league" class="section on-field" aria-labelledby="league-title">
     <div class="wrap">
@@ -171,7 +173,6 @@ const facing = (x: number, y: number) => (Math.atan2(BALL[0] - x, y - BALL[1]) *
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
     gap: 0.5rem;
-    margin-top: clamp(2rem, 4vw, 3rem);
   }
 
   .shots :global(img) {
@@ -188,26 +189,60 @@ const facing = (x: number, y: number) => (Math.atan2(BALL[0] - x, y - BALL[1]) *
   }
 
   .specs {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
-    column-gap: clamp(2rem, 6vw, 5rem);
+    width: 100%;
     margin-top: clamp(1.5rem, 3vw, 2.5rem);
+    border-collapse: collapse;
+    table-layout: fixed;
   }
 
-  .specs div {
-    display: grid;
-    grid-template-columns: 9.5rem minmax(0, 1fr);
-    gap: 1rem;
-    padding-block: 0.8rem;
+  .specs :is(th, td) {
+    padding: 0.8rem 1.5rem 0.8rem 0;
+    text-align: left;
+    vertical-align: baseline;
+  }
+
+  .specs thead th {
+    font: 650 1.75rem/1.1 var(--display);
+  }
+
+  .specs tbody tr {
     border-top: 1px solid var(--line);
   }
 
-  .specs dt {
+  .specs tbody th {
     color: var(--muted);
+    font-weight: 400;
   }
 
-  .specs dd {
+  .specs tbody td {
     font-weight: 600;
+  }
+
+  @media (min-width: 640px) {
+    .specs thead td {
+      width: 11rem;
+    }
+  }
+
+  /* On a phone the label sits above its two values. */
+  @media (max-width: 639px) {
+    .specs tr {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding-block: 0.7rem;
+    }
+
+    .specs :is(th, td) {
+      padding-block: 0;
+    }
+
+    .specs thead td {
+      display: none;
+    }
+
+    .specs tbody th {
+      grid-column: 1 / -1;
+    }
   }
 
   .facts div {
