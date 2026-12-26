@@ -1,6 +1,6 @@
 # Competition results, newest first. Schema: src/content.config.ts (achievements)
 # Sources: league and organizer result pages, and Ali's awards page (lordhippo.com) for 2009 to 2016,
-# and Ali for RoboCup Asia-Pacific 2018.
+# and Ali for RoboCup Asia-Pacific 2018 and for taking part in RoboCup 2012 and 2014.
 #
 # Not listed, because the placing was only worked out from other teams' results:
 #   2026 German Open 4th, 2025 Schubert Cup 3rd
@@ -111,6 +111,12 @@
   event: IranOpen 2016
   place: 1
 
+- id: robocup-2014
+  year: 2014
+  event: RoboCup 2014
+  location: João Pessoa, Brazil
+  result: Participated
+
 - id: iranopen-2014
   year: 2014
   event: IranOpen 2014
@@ -125,6 +131,12 @@
   year: 2013
   event: AutCup 2013
   place: 1
+
+- id: robocup-2012
+  year: 2012
+  event: RoboCup 2012
+  location: Mexico City, Mexico
+  result: Participated
 
 - id: robocup-2011
   year: 2011
