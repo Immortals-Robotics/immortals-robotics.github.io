@@ -2,7 +2,7 @@
 
 Source for <https://immortals-robotics.github.io>, the website of Immortals, a RoboCup Small Size League team.
 
-Static site built with [Astro](https://astro.build). No client framework; the only JavaScript is the theme toggle, the mobile menu, the photo viewer and the robot tops on the home page that turn to face the ball.
+Static site built with [Astro](https://astro.build). No client framework; the only JavaScript is the theme toggle, the mobile menu, the photo viewer, the 3D robots, the game on the Software page and the robot tops on the home page that turn to face the ball.
 
 ## Develop
 
@@ -48,6 +48,10 @@ docs/                   brand palette
 ### 3D robots
 
 `components/robots/` draws the robots on the Robots page with plain WebGL2, no libraries. The models in `assets/robots/models/` are simplified drawings exported from our CAD: motors, screws, gears and electronic components are stand-ins, not their makers' models. Part texts are in `RobotExplorer.astro`; camera angles and what fades out per part are the `VIEWS` table in `robot-view.ts`.
+
+### The game on the Software page
+
+`components/software/` plays `assets/software/replay.json`, 14 seconds of a simulated game with what our software put out for the blue team: the predicted way of the ball, roles, zone scores and paths. The format is described in `replay.ts`. It was recorded with [tyr-rs](https://github.com/Immortals-Robotics/tyr-rs) at 654aab6 (`tyr::simdrive`, division A, 11 robots per team, seed 40, seconds 4.6 to 18.4).
 
 ### Images
 
