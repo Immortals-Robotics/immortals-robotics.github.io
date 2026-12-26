@@ -7,7 +7,6 @@ import { ordinal } from '../data/format';
 
 // Newest first; within a year, the file's order.
 const results = (await getCollection('achievements')).map(({ data }) => data).sort((a, b) => b.year - a.year);
-const first = results[results.length - 1];
 ---
 
 <Layout
@@ -15,7 +14,7 @@ const first = results[results.length - 1];
   description="Competition results and awards of the Immortals RoboCup Small Size League team, year by year."
 >
   <PageHeader title="Results" view="860 240 360 72">
-    <p>Competition results since {first.event}.</p>
+    <p>Competition results since {results[results.length - 1].year}.</p>
   </PageHeader>
 
   <ol class="wrap section" role="list">

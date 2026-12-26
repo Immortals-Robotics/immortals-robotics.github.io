@@ -1,14 +1,9 @@
 # Competition results, newest first. Schema: src/content.config.ts (achievements)
-# Sources: league and organizer result pages unless noted.
+# Sources: league and organizer result pages, unless an entry says UNCONFIRMED.
 #
-# TODO(content pass): results found but not shown yet, waiting for the team to confirm:
-#   2026 German Open: 4th, worked out from the other teams' placings (semi-final is confirmed)
-#   2025 Schubert Cup: 3rd of 5, worked out the same way
-#   2016 IranOpen 1st, 2014 IranOpen 3rd, 2013 IranOpen 1st, 2013 AutCup 1st
-#   2011 RoboCup: 1st for the Extended TDP, 2nd in the technical challenges
-#   2011 IrancellCup 1st, 2010 AutCup 1st, 2010 Khwarizmi 1st
-#   2010 RoboCup Singapore: 3rd in the technical challenges
-#   2009 Khwarizmi 2nd, 2009 IranOpen 3rd
+# UNCONFIRMED = best guess, not yet checked by Ali against the team's records. Drop the comment
+# once it is. Not listed at all, because the placing was only worked out from other teams' results:
+#   2026 German Open 4th, 2025 Schubert Cup 3rd
 
 - id: schubert-cup-2026
   year: 2026
@@ -68,7 +63,7 @@
   location: Kish, Iran
   place: 1
   highlight: true
-  # Source: our 2023 paper.
+  # UNCONFIRMED: from our 2023 paper only.
 
 - id: robocup-2016
   year: 2016
@@ -76,15 +71,80 @@
   location: Leipzig, Germany
   result: Quarter-final
 
+- id: iranopen-2016
+  year: 2016
+  event: IranOpen 2016
+  place: 1
+  # UNCONFIRMED: from Ali's awards page only.
+
+- id: iranopen-2014
+  year: 2014
+  event: IranOpen 2014
+  place: 3
+  # UNCONFIRMED: from Ali's awards page only.
+
+- id: iranopen-2013
+  year: 2013
+  event: IranOpen 2013
+  place: 1
+  # UNCONFIRMED: from Ali's awards page only.
+
+- id: autcup-2013
+  year: 2013
+  event: AutCup 2013
+  place: 1
+  # UNCONFIRMED: from Ali's awards page only.
+
 - id: robocup-2011
   year: 2011
   event: RoboCup 2011
   location: Istanbul, Turkey
   place: 2
+  awards: # UNCONFIRMED: from Ali's awards page only.
+    - 1st place, Extended Team Description Paper
+    - 2nd place, technical challenges
   highlight: true
+
+- id: irancellcup-2011
+  year: 2011
+  event: IrancellCup 2011
+  place: 1
+  # UNCONFIRMED: from Ali's awards page only.
+
+- id: robocup-2010
+  year: 2010
+  event: RoboCup 2010
+  location: Singapore
+  awards:
+    - 3rd place, technical challenges
+  # UNCONFIRMED: from Ali's awards page only.
+
+- id: autcup-2010
+  year: 2010
+  event: AutCup 2010
+  place: 1
+  # UNCONFIRMED: from Ali's awards page only.
+
+- id: khwarizmi-2010
+  year: 2010
+  event: Khwarizmi 2010
+  place: 1
+  # UNCONFIRMED: from Ali's awards page only.
 
 - id: robocup-2009
   year: 2009
   event: RoboCup 2009
   location: Graz, Austria
   result: First RoboCup
+
+- id: khwarizmi-2009
+  year: 2009
+  event: Khwarizmi 2009
+  place: 2
+  # UNCONFIRMED: from Ali's awards page only.
+
+- id: iranopen-2009
+  year: 2009
+  event: IranOpen 2009
+  place: 3
+  # UNCONFIRMED: from Ali's awards page only.

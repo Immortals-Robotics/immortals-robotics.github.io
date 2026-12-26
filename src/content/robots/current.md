@@ -10,7 +10,7 @@ images:
   - src: ../../assets/robots/robot-printed-shell.jpg
     alt: An Immortals robot in a white 3D-printed shell
 # From the 2023 and 2024 papers (publications.yaml).
-# TODO(content pass): confirm these match today's robots; add motor power, top speed and weight.
+# TODO(content pass): UNCONFIRMED against today's robots; add motor power, top speed and weight.
 specs:
   - { label: Computer, value: Raspberry Pi Compute Module 4 }
   - { label: Radio, value: '5 GHz Wi-Fi, about 2 ms latency at 20 m in our lab' }
