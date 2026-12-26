@@ -24,6 +24,37 @@
   font-display: swap;
 }
 
+/*
+  Arial scaled to the width of our fonts, shown until they load, so that the header
+  and the text don't move when they arrive. 500 is the weight of the menu.
+*/
+@font-face {
+  font-family: 'Text fallback';
+  src: local('Arial'), local('Liberation Sans');
+  font-weight: 300 400;
+  size-adjust: 108.6%;
+  ascent-override: 92.1%;
+  descent-override: 27.6%;
+}
+
+@font-face {
+  font-family: 'Text fallback';
+  src: local('Arial'), local('Liberation Sans');
+  font-weight: 500;
+  size-adjust: 112.4%;
+  ascent-override: 89.0%;
+  descent-override: 26.7%;
+}
+
+@font-face {
+  font-family: 'Notch fallback';
+  src: local('Arial Bold'), local('Liberation Sans Bold');
+  font-weight: 700;
+  size-adjust: 99.9%;
+  ascent-override: 100.1%;
+  descent-override: 30.0%;
+}
+
 :root {
   color-scheme: light dark;
 
@@ -57,8 +88,8 @@
   --header-h: 68px;
   --space: clamp(3.5rem, 8vw, 6.5rem);
 
-  --font: 'Stack Sans Text', system-ui, sans-serif;
-  --display: 'Stack Sans Notch', 'Stack Sans Text', system-ui, sans-serif;
+  --font: 'Stack Sans Text', 'Text fallback', system-ui, sans-serif;
+  --display: 'Stack Sans Notch', 'Notch fallback', system-ui, sans-serif;
   --tight: -0.03em; /* letter spacing of the largest type; half of it at smaller sizes */
 }
 
@@ -83,6 +114,7 @@
 }
 
 html {
+  overflow-y: scroll; /* a scrollbar on short pages too, so the header stays put between pages */
   -webkit-text-size-adjust: 100%;
   scroll-padding-top: calc(var(--header-h) + 1.5rem);
 }
