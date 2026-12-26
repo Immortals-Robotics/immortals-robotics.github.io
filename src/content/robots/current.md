@@ -16,7 +16,7 @@ specs:
   - { label: Radio, value: '5 GHz Wi-Fi, about 2 ms latency at 20 m in our lab' }
   - { label: Motor control, value: 'Field-oriented, TMC4671 with a TMC6200 gate driver' }
   - { label: Motor protection, value: RP2040 that shuts off a faulty motor }
-  - { label: Kicker, value: 'LT3570 flyback charger, two IGB50N60T IGBTs' }
+  - { label: Kicker, value: 'Flyback charger, two IGB50N60T IGBTs' }
   - { label: Battery, value: '6 cells, up from 4' }
 ---
 
