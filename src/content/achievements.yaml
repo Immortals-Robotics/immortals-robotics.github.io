@@ -1,9 +1,8 @@
 # Competition results, newest first. Schema: src/content.config.ts (achievements)
 # Sources: league and organizer result pages, and Ali's awards page (lordhippo.com) for 2009 to 2016,
-# unless an entry says UNCONFIRMED.
+# and Ali for RoboCup Asia-Pacific 2018.
 #
-# UNCONFIRMED = best guess, not yet checked by Ali against the team's records. Drop the comment
-# once it is. Not listed at all, because the placing was only worked out from other teams' results:
+# Not listed, because the placing was only worked out from other teams' results:
 #   2026 German Open 4th, 2025 Schubert Cup 3rd
 
 - id: schubert-cup-2026
@@ -23,6 +22,9 @@
   event: RoboCup German Open 2025
   location: Nuremberg, Germany
   result: Participated
+  photos:
+    - src: ../assets/gallery/german-open-2025/at-our-table.jpg
+      alt: Four team members smiling at their table, two of them behind laptops
 
 - id: robocup-2024
   year: 2024
@@ -51,6 +53,9 @@
     - src: ../assets/gallery/german-open-2024/award-ceremony.jpg
       alt: Award ceremony in front of the RoboCup German Open 2024 backdrop
       caption: Award ceremony
+    - src: ../assets/gallery/german-open-2024/on-stage.jpg
+      alt: The podium between two screens that read Small Size League, 2. Immortals
+      caption: 2nd place in the Small Size League
     - src: ../assets/gallery/german-open-2024/with-robotics-erlangen.jpg
       alt: Immortals and Robotics Erlangen behind an arc of robots on the field
       caption: With Robotics Erlangen
@@ -66,7 +71,6 @@
   division: Division A
   place: 3
   note: 19 teams played in the Small Size League that year, 7 of them in Division A.
-  # Best guess: the group photos were all taken in the same hall, which looks like Bordeaux.
   photos:
     - src: ../assets/gallery/robocup-2023/with-zhejiang-university.jpg
       alt: Immortals and the Zhejiang University team behind an arc of robots on the field
@@ -95,7 +99,6 @@
   location: Kish, Iran
   place: 1
   highlight: true
-  # UNCONFIRMED: from our 2023 paper only.
 
 - id: robocup-2016
   year: 2016
