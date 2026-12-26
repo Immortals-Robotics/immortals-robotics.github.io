@@ -30,14 +30,33 @@
   location: Eindhoven, Netherlands
   division: Division A
   result: Tied 5th
+  photos:
+    - src: ../assets/gallery/robocup-2024/with-roboteam-twente.jpg
+      alt: Immortals and RoboTeam Twente together on the field with their robots
+      caption: With RoboTeam Twente
+    - src: ../assets/gallery/robocup-2024/with-zhejiang-university.jpg
+      alt: Immortals with the Zhejiang University team and their flag
+      caption: With the Zhejiang University team
+    - src: ../assets/gallery/robocup-2024/group-photo-1.jpg
+      alt: Group photo of two teams with their robots on the field
+    - src: ../assets/gallery/robocup-2024/group-photo-2.jpg
+      alt: Group photo of two teams with their robots and a team banner
 
 - id: german-open-2024
   year: 2024
   event: RoboCup German Open 2024
   location: Kassel, Germany
   place: 2
-  photo: ../assets/trophies/german-open-2024-2nd-place.jpg
-  photoAlt: Glass trophy for 2nd place, Small Size League, RoboCup German Open 2024
+  photos:
+    - src: ../assets/gallery/german-open-2024/award-ceremony.jpg
+      alt: Award ceremony in front of the RoboCup German Open 2024 backdrop
+      caption: Award ceremony
+    - src: ../assets/gallery/german-open-2024/with-robotics-erlangen.jpg
+      alt: Immortals and Robotics Erlangen behind an arc of robots on the field
+      caption: With Robotics Erlangen
+    - src: ../assets/trophies/german-open-2024-2nd-place.jpg
+      alt: Glass trophy for 2nd place, Small Size League, RoboCup German Open 2024
+      caption: 2nd place trophy
   highlight: true
 
 - id: robocup-2023
@@ -46,9 +65,21 @@
   location: Bordeaux, France
   division: Division A
   place: 3
-  photo: ../assets/trophies/robocup-2023-3rd-place.jpg
-  photoAlt: RoboCup 2023 Small Size League Division A 3rd place trophy
-  report: robocup-2023
+  note: 19 teams played in the Small Size League that year, 7 of them in Division A.
+  # Best guess: the group photos were all taken in the same hall, which looks like Bordeaux.
+  photos:
+    - src: ../assets/gallery/robocup-2023/with-zhejiang-university.jpg
+      alt: Immortals and the Zhejiang University team behind an arc of robots on the field
+      caption: With the Zhejiang University team
+    - src: ../assets/gallery/robocup-2023/with-kiks.jpg
+      alt: Immortals and the KIKS team with their robots on the field
+      caption: With KIKS
+    - src: ../assets/gallery/robocup-2023/with-robotics-erlangen.jpg
+      alt: Immortals and Robotics Erlangen with their robots on the field
+      caption: With Robotics Erlangen
+    - src: ../assets/trophies/robocup-2023-3rd-place.jpg
+      alt: RoboCup 2023 Small Size League Division A 3rd place trophy
+      caption: 3rd place trophy
   highlight: true
 
 - id: robocup-2018
@@ -100,6 +131,9 @@
   awards:
     - 1st place, Extended Team Description Paper
     - 2nd place, technical challenges
+  photos:
+    - src: ../assets/gallery/robocup-2011/team-photo.jpg
+      alt: Teams posing in front of the RoboCup 2011 backdrop
   highlight: true
 
 - id: irancellcup-2011

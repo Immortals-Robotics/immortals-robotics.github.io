@@ -5,8 +5,7 @@ import { Image, getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import logo from '../assets/brand/logo.png';
 import defaultOgImage from '../assets/robots/hero.jpg';
-import displayFont from '../assets/fonts/saira-expanded.woff2?url';
-import bodyFont from '../assets/fonts/public-sans.woff2?url';
+import font from '../assets/fonts/archivo.woff2?url';
 import { NAV, SITE, SOCIALS, mailto } from '../data/site';
 
 interface Props {
@@ -42,8 +41,7 @@ const path = Astro.url.pathname;
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="theme-color" content="#0b766c" />
-    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
     <meta name="generator" content={Astro.generator} />
 
     <meta property="og:type" content={type} />
@@ -164,9 +162,9 @@ const path = Astro.url.pathname;
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    font-family: var(--display);
-    font-size: 1.25rem;
-    font-weight: 700;
+    font-size: 1.5rem;
+    font-weight: 750;
+    font-stretch: condensed;
     text-decoration: none;
   }
 
@@ -230,9 +228,9 @@ const path = Astro.url.pathname;
     .site-header nav a {
       padding-block: 0.85rem;
       border-top: 1px solid var(--line);
-      font-family: var(--display);
-      font-size: 1.35rem;
-      font-weight: 600;
+      font-size: 1.6rem;
+      font-weight: 700;
+      font-stretch: condensed;
     }
 
     .site-header nav a:hover,
@@ -257,9 +255,9 @@ const path = Astro.url.pathname;
   }
 
   .site-footer strong {
-    font-family: var(--display);
-    font-size: 1.35rem;
-    font-weight: 650;
+    font-size: 1.6rem;
+    font-weight: 750;
+    font-stretch: condensed;
   }
 
   .site-footer p + p {

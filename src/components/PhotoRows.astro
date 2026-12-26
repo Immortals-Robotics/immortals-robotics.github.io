@@ -5,7 +5,7 @@ import { Picture, getImage } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 
 interface Props {
-  photos: CollectionEntry<'gallery'>['data']['photos'];
+  photos: CollectionEntry<'achievements'>['data']['photos'];
   /** Lightbox group: next/previous stay within it. */
   group: string;
 }
@@ -51,7 +51,7 @@ const items = await Promise.all(
 
 <style>
   .photos {
-    --h: clamp(11rem, 25vw, 20rem);
+    --h: var(--row-h, clamp(11rem, 25vw, 20rem));
     display: flex;
     flex-wrap: wrap;
     gap: 1rem 0.5rem;

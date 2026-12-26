@@ -23,10 +23,8 @@ Pushing to `main` builds and deploys to GitHub Pages (`.github/workflows/deploy.
 ```
 src/
   content/              ← almost all edits happen here
-    news/*.md           one post per file; file name = URL (/news/<name>/)
     robots/*.md         one robot generation per file, compared in a table
-    gallery/*.yaml      one album per file
-    achievements.yaml   competition results
+    achievements.yaml   competition results, with photos and notes
     team.yaml           team members
     publications.yaml   papers, open hardware and software
   content.config.ts     schemas for the above (build fails on invalid content)
@@ -43,23 +41,9 @@ docs/                   brand palette
 
 ## Adding content
 
-**News post**: create `src/content/news/my-post.md`:
+**Competition**: add an entry to `achievements.yaml`. A `note` holds a sentence or two about the event. For photos, put the files in `src/assets/gallery/<event>/` and list them under `photos` with an `alt` text (and optional `caption`). The first photo is also shown on the home page. Use kebab-case file names, no spaces.
 
-```md
----
-title: 'RoboCup 2026: quarter-finals'
-date: 2026-07-20
-summary: One or two sentences for the news list and link previews.
-cover: ../../assets/news/robocup-2026.jpg   # optional
-coverAlt: What the photo shows               # required if cover is set
----
-
-Markdown body…
-```
-
-**Photos**: put the files in `src/assets/gallery/<album>/` and list them in `src/content/gallery/<album>.yaml` with an `alt` text (and optional `caption`). Use kebab-case file names, no spaces.
-
-**Achievement, team member, publication**: add an entry to the corresponding YAML file; the comment at the top of each file shows the fields. A result with a `photo` gets a large row, and `report` links it to a news post. Publications are listed on the Robots page.
+**Team member, publication**: add an entry to the corresponding YAML file; the comment at the top of each file shows the fields. Publications are listed on the Robots page.
 
 ### 3D robots
 
@@ -77,6 +61,6 @@ Everything visual comes from the game: field teal, robot black and ball orange a
 
 Colours are CSS custom properties in `src/styles/global.css`, with `light-dark()` holding both themes. Use the tokens instead of hex values. The visitor's OS setting picks the theme; the footer button overrides it and is remembered.
 
-Fonts (Saira, fixed at its widest, and Public Sans) are self-hosted subsets in `src/assets/fonts`. Both are under the SIL Open Font License.
+The font is Archivo, self-hosted in `src/assets/fonts` as a Latin subset with only the widths and weights we use. `robot-lettering.woff2` is nine letters of Saira for the 3D robot's shell. Both are under the SIL Open Font License.
 
 Old URLs (`/about/`, `/achievements/`, `/publications/`) redirect, see `astro.config.mjs`.

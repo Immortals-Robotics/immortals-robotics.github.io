@@ -10,17 +10,12 @@
   Brand palette (docs/brand-colors.png): #004146 #018076 #03BFB5 #949398 #EFF5F9
 */
 
+/* One family: headings and big numbers use `font-stretch: condensed`, the rest the normal width. */
 @font-face {
-  font-family: 'Saira Expanded';
-  src: url('../assets/fonts/saira-expanded.woff2') format('woff2');
-  font-weight: 500 800;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Public Sans';
-  src: url('../assets/fonts/public-sans.woff2') format('woff2');
-  font-weight: 100 900;
+  font-family: Archivo;
+  src: url('../assets/fonts/archivo.woff2') format('woff2');
+  font-weight: 400 750;
+  font-stretch: 75% 100%;
   font-display: swap;
 }
 
@@ -46,14 +41,18 @@
   --mark-blue: #35a4e4;
   --mark-yellow: #ffdc1f;
 
+  /* Cups, for podium places only. */
+  --gold: #e0a100;
+  --silver: #93a1a6;
+  --bronze: #b8703a;
+
   --radius: 4px;
   --max-w: 1240px;
   --gutter: clamp(1.125rem, 4vw, 2.5rem);
   --header-h: 68px;
   --space: clamp(3.5rem, 8vw, 6.5rem);
 
-  --font: 'Public Sans', system-ui, sans-serif;
-  --display: 'Saira Expanded', 'Public Sans', system-ui, sans-serif;
+  --font: Archivo, system-ui, sans-serif;
 }
 
 :root[data-theme='light'] {
@@ -112,24 +111,26 @@ svg {
 h1,
 h2,
 h3 {
-  font-family: var(--display);
-  font-weight: 650;
-  line-height: 1.1;
-  letter-spacing: -0.015em;
+  font-weight: 750;
+  font-stretch: condensed;
+  line-height: 1.05;
+  letter-spacing: -0.005em;
+  word-spacing: 0.06em;
   text-wrap: balance;
 }
 
 h1 {
-  font-size: clamp(2.1rem, 5vw, 3.75rem);
+  font-size: clamp(2.6rem, 6vw, 4.75rem);
+  line-height: 1;
 }
 
 h2 {
-  font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+  font-size: clamp(1.9rem, 3.8vw, 3rem);
 }
 
 h3 {
-  font-size: 1.25rem;
-  line-height: 1.25;
+  font-size: 1.5rem;
+  line-height: 1.2;
 }
 
 p {
@@ -247,7 +248,6 @@ a:hover {
   border-radius: var(--radius);
   background: var(--ball);
   color: var(--black);
-  font-family: var(--display);
   font-size: 1rem;
   font-weight: 650;
   line-height: 1.25;
@@ -291,7 +291,7 @@ a:hover {
 
 .prose h2 {
   margin-top: 2em;
-  font-size: 1.6rem;
+  font-size: 1.9rem;
 }
 
 .prose h3 {

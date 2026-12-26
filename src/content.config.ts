@@ -1,7 +1,7 @@
 // Content collections: all site content that isn't page layout lives here as
 // Markdown/YAML under src/content/. Schemas are validated at build time.
 // Image fields take paths relative to the content file, e.g. ../../assets/x.jpg
-import { defineCollection, reference } from 'astro:content';
+import { defineCollection } from 'astro:content';
 import { file, glob, type Loader } from 'astro/loaders';
 import { z } from 'astro/zod';
 
@@ -23,21 +23,6 @@ function list(path: string): Loader {
   };
 }
 
-const news = defineCollection({
-  // One Markdown file per post; the file name is the URL slug: /news/<slug>/
-  loader: glob({ pattern: '**/*.md', base: './src/content/news' }),
-  schema: ({ image }) =>
-    z.object({
-      title: z.string(),
-      date: z.coerce.date(),
-      summary: z.string(),
-      author: z.string().default('Immortals Team'),
-      cover: image().optional(),
-      coverAlt: z.string().optional(),
-      draft: z.boolean().default(false),
-    }),
-});
-
 const achievements = defineCollection({
   // One entry per competition result, newest first in the file.
   loader: list('src/content/achievements.yaml'),
@@ -53,11 +38,11 @@ const achievements = defineCollection({
     result: z.string().optional(),
     /** Additional awards/challenges at the same event. */
     awards: z.array(z.string()).default([]),
-    /** Photo from the event or of the trophy; gives the result a large row. */
-    photo: image().optional(),
-    photoAlt: z.string().optional(),
-    /** File name (without .md) of the news post about it. */
-    report: reference('news').optional(),
+    /** A sentence or two about the event. */
+    note: z.string().optional(),
+    photos: z
+      .array(z.object({ src: image(), alt: z.string(), caption: z.string().optional() }))
+      .default([]),
     /** Show on the home page results strip. */
     highlight: z.boolean().default(false),
   }),
@@ -106,26 +91,4 @@ const publications = defineCollection({
   }),
 });
 
-const gallery = defineCollection({
-  // One YAML file per album; the file name is the album id.
-  loader: glob({ pattern: '**/*.yaml', base: './src/content/gallery' }),
-  schema: ({ image }) =>
-    z.object({
-      title: z.string(),
-      date: z.coerce.date().optional(),
-      description: z.string().optional(),
-      /** Lower comes first; albums without a date sort after dated ones. */
-      order: z.number().default(100),
-      photos: z
-        .array(
-          z.object({
-            src: image(),
-            alt: z.string(),
-            caption: z.string().optional(),
-          }),
-        )
-        .min(1),
-    }),
-});
-
-export const collections = { news, achievements, team, robots, publications, gallery };
+export const collections = { achievements, team, robots, publications };

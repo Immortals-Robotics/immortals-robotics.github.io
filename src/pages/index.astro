@@ -2,9 +2,9 @@
 import { getCollection } from 'astro:content';
 import { Picture } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
+import Cup from '../components/Cup.astro';
 import RobotTop from '../components/RobotTop.astro';
 import PhotoRows from '../components/PhotoRows.astro';
-import NewsList from '../components/NewsList.astro';
 import JoinBand from '../components/JoinBand.astro';
 import Lightbox from '../components/Lightbox.astro';
 import { ordinal } from '../data/format';
@@ -14,15 +14,11 @@ const podiums = (await getCollection('achievements', ({ data }) => data.highligh
   (a, b) => b.data.year - a.data.year || a.data.position - b.data.position,
 );
 
-const posts = (await getCollection('news', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 3);
-
-// The first photo of the first five albums.
-const photos = (await getCollection('gallery'))
-  .sort((a, b) => a.data.order - b.data.order)
+// The first photo of the latest competitions that have any.
+const photos = (await getCollection('achievements', ({ data }) => data.photos.length > 0))
+  .sort((a, b) => b.data.year - a.data.year || a.data.position - b.data.position)
   .slice(0, 5)
-  .map((album) => album.data.photos[0]);
+  .map(({ data }) => data.photos[0]);
 ---
 
 <Layout>
@@ -55,7 +51,10 @@ const photos = (await getCollection('gallery'))
         {
           podiums.map(({ data }) => (
             <li>
-              <strong>{ordinal(data.place!)}</strong>
+              <strong>
+                <Cup place={data.place!} />
+                {ordinal(data.place!)}
+              </strong>
               <span>{data.event}</span>
               {data.location && <span class="muted">{data.location}</span>}
             </li>
@@ -101,25 +100,11 @@ const photos = (await getCollection('gallery'))
     <div class="wrap">
       <div class="head">
         <h2>At competitions</h2>
-        <a href="/gallery/">All photos</a>
+        <a href="/results/">All competitions</a>
       </div>
       <PhotoRows photos={photos} group="home" />
     </div>
   </section>
-
-  {
-    posts.length > 0 && (
-      <section class="section news">
-        <div class="wrap">
-          <div class="head">
-            <h2>News</h2>
-            <a href="/news/">All news</a>
-          </div>
-          <NewsList posts={posts} as="h3" />
-        </div>
-      </section>
-    )
-  }
 
   <JoinBand />
   <Lightbox />
@@ -181,7 +166,7 @@ const photos = (await getCollection('gallery'))
 
   .hero h1 {
     max-width: 11em;
-    font-size: clamp(2.3rem, 4.6vw, 4.1rem);
+    font-size: clamp(2.8rem, 5.8vw, 5.2rem);
   }
 
   .hero .lead {
@@ -234,12 +219,15 @@ const photos = (await getCollection('gallery'))
   }
 
   .podiums strong {
+    display: flex;
+    align-items: center;
+    gap: 0.16em;
     margin-bottom: 0.4rem;
-    font-family: var(--display);
-    font-size: clamp(2.75rem, 6vw, 4.75rem);
-    font-weight: 650;
+    font-size: clamp(3.4rem, 7.4vw, 6rem);
+    font-weight: 750;
+    font-stretch: condensed;
     line-height: 1;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.01em;
   }
 
   .podiums p {
@@ -261,9 +249,9 @@ const photos = (await getCollection('gallery'))
   }
 
   .lids li {
-    font-family: var(--display);
-    font-size: 1.5rem;
-    font-weight: 650;
+    font-size: 1.9rem;
+    font-weight: 750;
+    font-stretch: condensed;
     text-align: center;
   }
 
@@ -289,9 +277,5 @@ const photos = (await getCollection('gallery'))
       grid-template-columns: repeat(4, 1fr);
       row-gap: 1.75rem;
     }
-  }
-
-  .news {
-    padding-top: 0;
   }
 </style>
