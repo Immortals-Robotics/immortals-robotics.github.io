@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import { Picture } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
+import Cup from '../components/Cup.astro';
 import RobotTop from '../components/RobotTop.astro';
 import PhotoRows from '../components/PhotoRows.astro';
 import JoinBand from '../components/JoinBand.astro';
@@ -50,7 +51,10 @@ const photos = (await getCollection('achievements', ({ data }) => data.photos.le
         {
           podiums.map(({ data }) => (
             <li>
-              <strong>{ordinal(data.place!)}</strong>
+              <strong>
+                <Cup place={data.place!} />
+                {ordinal(data.place!)}
+              </strong>
               <span>{data.event}</span>
               {data.location && <span class="muted">{data.location}</span>}
             </li>
@@ -215,6 +219,9 @@ const photos = (await getCollection('achievements', ({ data }) => data.photos.le
   }
 
   .podiums strong {
+    display: flex;
+    align-items: center;
+    gap: 0.16em;
     margin-bottom: 0.4rem;
     font-size: clamp(3.4rem, 7.4vw, 6rem);
     font-weight: 750;

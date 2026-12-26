@@ -1,0 +1,33 @@
+---
+// Trophy cup for 1st, 2nd and 3rd place, in gold, silver and bronze. Sized by the font size.
+interface Props {
+  place: number;
+}
+
+const { place } = Astro.props;
+---
+
+<svg class={`p${place}`} viewBox="0 0 24 24" aria-hidden="true">
+  <path d="M6 5H2.2v2.6a4.6 4.6 0 0 0 5 4.6M18 5h3.8v2.6a4.6 4.6 0 0 1-5 4.6" fill="none" stroke="currentColor" stroke-width="2"></path>
+  <path d="M5.5 2h13v7.5a6.5 6.5 0 0 1-5 6.3V19H17v3H7v-3h3.5v-3.2a6.5 6.5 0 0 1-5-6.3z" fill="currentColor"></path>
+</svg>
+
+<style>
+  svg {
+    flex: none;
+    width: 0.62em;
+    height: 0.62em;
+  }
+
+  .p1 {
+    color: var(--gold);
+  }
+
+  .p2 {
+    color: var(--silver);
+  }
+
+  .p3 {
+    color: var(--bronze);
+  }
+</style>

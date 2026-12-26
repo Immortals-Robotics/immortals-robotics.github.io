@@ -41,6 +41,11 @@
   --mark-blue: #35a4e4;
   --mark-yellow: #ffdc1f;
 
+  /* Cups, for podium places only. */
+  --gold: #e0a100;
+  --silver: #93a1a6;
+  --bronze: #b8703a;
+
   --radius: 4px;
   --max-w: 1240px;
   --gutter: clamp(1.125rem, 4vw, 2.5rem);

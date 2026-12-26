@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import PageHeader from '../components/PageHeader.astro';
+import Cup from '../components/Cup.astro';
 import PhotoRows from '../components/PhotoRows.astro';
 import Lightbox from '../components/Lightbox.astro';
 import { ordinal } from '../data/format';
@@ -35,7 +36,10 @@ const results = (await getCollection('achievements'))
             ))}
             {r.note && <p>{r.note}</p>}
           </div>
-          <strong class="place">{r.place ? ordinal(r.place) : r.result}</strong>
+          <strong class="place">
+            {r.place && r.place <= 3 && <Cup place={r.place} />}
+            {r.place ? ordinal(r.place) : r.result}
+          </strong>
           {r.photos.length > 0 && (
             <div class="photos">
               <PhotoRows photos={r.photos} group={r.id} />
@@ -52,7 +56,7 @@ const results = (await getCollection('achievements'))
 <style>
   li {
     display: grid;
-    grid-template-columns: 6rem minmax(0, 1fr) minmax(0, 12rem);
+    grid-template-columns: 6rem minmax(0, 1fr) minmax(0, 14rem);
     align-items: center;
     gap: 0.5rem clamp(1rem, 3vw, 2.5rem);
     padding-block: 1.5rem;
@@ -90,6 +94,9 @@ const results = (await getCollection('achievements'))
   }
 
   .podium .place {
+    display: flex;
+    align-items: center;
+    gap: 0.16em;
     color: var(--text);
     font-size: clamp(3.4rem, 7.4vw, 6rem);
     font-weight: 750;
@@ -106,7 +113,7 @@ const results = (await getCollection('achievements'))
 
   @media (max-width: 900px) {
     li {
-      grid-template-columns: 4rem minmax(0, 1fr) auto;
+      grid-template-columns: 3rem minmax(0, 1fr) auto;
       align-items: start;
     }
 
@@ -114,9 +121,13 @@ const results = (await getCollection('achievements'))
       grid-column: 1 / -1;
     }
 
-    .place {
+    li:not(.podium) .place {
       max-width: 7rem;
       text-align: right;
+    }
+
+    .podium .place {
+      justify-content: end;
     }
   }
 </style>
