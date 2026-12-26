@@ -75,6 +75,14 @@ const ROBOTS = [
       const parts = this.querySelector<HTMLElement>('.parts')!;
       let year = robots[0].year, part: ViewName = 'whole', view: RobotView | undefined;
 
+      // The home page links straight to a robot, as in /robots/#2011.
+      const fromHash = () => {
+        const linked = robots.find((r) => String(r.year) === location.hash.slice(1));
+        if (!linked) return;
+        year = linked.year;
+        this.scrollIntoView();
+      };
+
       const update = async () => {
         const robot = robots.find((r) => r.year === year)!, shown = robot.text[part] ? part : 'whole';
         for (const b of this.querySelectorAll<HTMLButtonElement>('button'))
@@ -97,6 +105,8 @@ const ROBOTS = [
         if (b.dataset.part) part = b.dataset.part as ViewName;
         update();
       });
+      fromHash();
+      addEventListener('hashchange', () => (fromHash(), update()));
       new IntersectionObserver(async ([e], seen) => {
         if (!e.isIntersecting) return;
         seen.disconnect();
@@ -118,6 +128,7 @@ const ROBOTS = [
     display: block;
     position: relative;
     overflow: clip;
+    scroll-margin-top: calc(-1 * 1.5rem); /* right below the header */
     transition: background-color 0.5s;
   }
 
