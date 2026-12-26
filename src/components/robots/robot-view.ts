@@ -30,6 +30,8 @@ const PALETTE = [
   [0.5, 0.19, 0.08, 0.8], // copper
   [1, 0.15, 0.013, 0], // roller, the ball's orange
   [0.5, 0.52, 0.5, 0], // print
+  [0.01, 0.012, 0.014, 0.4], // lens
+  [0.3, 0.7, 0.62, 2], // glow: shines by itself
 ].flat();
 
 interface View {
@@ -76,7 +78,7 @@ layout(location=1) in vec2 oct;
 layout(location=2) in vec2 bake; // occlusion, colour index
 uniform mat4 view, model;
 uniform vec3 scale; // per axis size of a position step
-uniform vec4 palette[11];
+uniform vec4 palette[13];
 out vec3 at, normal;
 out vec4 paint;
 out float ao;
@@ -98,6 +100,8 @@ in vec4 paint;
 in float ao;
 uniform vec3 eye;
 uniform float alpha;
+uniform float night; // 0 in the hall, 1 in the dark studio
+uniform vec2 turn; // sine and cosine of the camera's bearing
 out vec4 colour;
 // A hall with a bright ceiling and lamps in rows, above a green carpet.
 vec3 hall(vec3 d) {
@@ -105,6 +109,17 @@ vec3 hall(vec3 d) {
   vec3 c = mix(vec3(.012, .16, .14), vec3(.42, .47, .5), smoothstep(-.25, .5, up));
   float rows = smoothstep(.55, .8, up) * smoothstep(.35, .65, .5 + .5 * sin(5. * d.x / max(up, .2) + 1.));
   return c + 1.5 * rows;
+}
+// One lamp as a soft lobe about a direction; rough surfaces see it wider and weaker.
+vec3 lamp(vec3 d, vec3 at, float sharp, vec3 c) { return c * exp(sharp * (dot(d, normalize(at)) - 1.)); }
+// A dark studio that turns with the camera: x right, y up, z towards the viewer. Two strips behind the robot
+// draw its edges, one lamp far behind grazes the roof, the rest lift wheels and dribbler.
+vec3 studio(vec3 d, float s) {
+  vec3 white = vec3(.86, 1., 1.);
+  return lamp(d, vec3(-.78, .2, -.6), 15. * s, 8. * white) + lamp(d, vec3(.86, .28, -.46), 18. * s, 8. * white)
+    + lamp(d, vec3(-.4, .5, -.8), 8. * s, 1.2 * white) + lamp(d, vec3(.85, .3, .42), 7. * s, .3 * white)
+    + lamp(d, vec3(-.85, .2, .5), 7. * s, .24 * white) + lamp(d, vec3(.62, .75, .05), 16. * s, 2.2 * white)
+    + vec3(.003, .03, .026) * smoothstep(.25, -.5, d.y);
 }
 void main() {
   vec3 n = normalize(normal), v = normalize(eye - at);
@@ -120,6 +135,17 @@ void main() {
   gloss += (1. - gloss) * edge * .55;
   float spot = pow(max(dot(n, normalize(sun + v)), 0.), mix(28., 60., metal)) * key;
   vec3 c = paint.rgb * light * mix(1., .38, metal) + gloss * (mirror * 1.15 + spot * 1.6);
+  if (night > 0.) {
+    mat3 rig = mat3(turn.y, 0., turn.x, 0., 1., 0., -turn.x, 0., turn.y);
+    vec3 r = rig * reflect(-v, n), m = rig * n;
+    float open = smoothstep(.1, .75, ao), f = pow(1. - max(dot(n, v), 0.), 5.);
+    vec3 f0 = mix(vec3(.045), paint.rgb * .4, min(metal, 1.));
+    vec3 dark = (f0 + (1. - f0) * f) * studio(r, 1.) * open;
+    dark += paint.rgb * mix(.35, .02, min(metal, 1.)) * studio(m, .22) * open;
+    dark *= mix(.45, 1., smoothstep(0., 75., at.y)); // the floor swallows the light
+    if (metal > 1.) dark = paint.rgb;
+    c = mix(c, dark, night);
+  } else if (metal > 1.) c = paint.rgb;
   c = c * (1. + c * .12) / (1. + c * .55); // soft shoulder
   c = mix(12.92 * c, 1.055 * pow(max(c, vec3(1e-5)), vec3(1. / 2.4)) - .055, step(.0031308, c));
   colour = vec4(c * alpha, alpha);
@@ -136,7 +162,7 @@ precision highp float;
 in vec2 uv;
 uniform sampler2D image;
 uniform vec4 tint;
-uniform int kind; // 0 floor shade, 1 disc, 2 lettering, 3 arrow, 4 soft spot
+uniform int kind; // 0 floor shade, 1 disc, 2 lettering, 3 arrow, 4 soft spot, 5 pool of light
 out vec4 colour;
 void main() {
   float a;
@@ -147,7 +173,8 @@ void main() {
   else if (kind == 3) {
     float d = min(p.y > .3 ? (1. - p.y) * .75 - abs(p.x) : .2 - abs(p.x), p.y + 1.);
     a = clamp(d / fwidth(d) + .5, 0., 1.);
-  } else a = pow(max(1. - length(p), 0.), 1.5);
+  } else if (kind == 5) a = pow(max(1. - dot(p, p), 0.), 2.);
+  else a = pow(max(1. - length(p), 0.), 1.5);
   a *= tint.a;
   colour = vec4(tint.rgb * a, a);
 }`;
@@ -303,10 +330,13 @@ function program(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
 
 export interface Robot {
   url: string;
-  /** Height of the marker dots, z of the cover's flat front and height of the lettering on it, mm. */
+  /** Height of the marker dots, mm. */
   dots: number;
-  front: number;
-  letters: number;
+  /** z of the cover's flat front and height of the lettering on it, mm, where there is any. */
+  front?: number;
+  letters?: number;
+  /** Shown in the dark, lit from behind. The page's background has to go dark with it. */
+  night?: boolean;
 }
 
 export interface RobotView {
@@ -319,7 +349,7 @@ export function robotView(canvas: HTMLCanvasElement): RobotView {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true });
   if (!gl) throw new Error('No WebGL2');
   const solid = program(gl, VERTEX, FRAGMENT), flat = program(gl, FLAT_VERTEX, FLAT_FRAGMENT);
-  const su = Object.fromEntries(['view', 'model', 'scale', 'eye', 'alpha'].map((n) => [n, solid.u(n)]));
+  const su = Object.fromEntries(['view', 'model', 'scale', 'eye', 'alpha', 'night', 'turn'].map((n) => [n, solid.u(n)]));
   const fu = Object.fromEntries(['view', 'model', 'tint', 'kind'].map((n) => [n, flat.u(n)]));
   gl.useProgram(solid.p);
   gl.uniform4fv(solid.u('palette'), PALETTE);
@@ -378,6 +408,7 @@ export function robotView(canvas: HTMLCanvasElement): RobotView {
     view.look.forEach((v, i) => (goal['look' + i] = v));
     goal.out = view.out ?? 0;
     goal.ball = name === 'dribbler' || name === 'kicker' ? 1 : 0;
+    goal.night = robot?.night ? 1 : 0;
     goal.arrow = name === 'wheels' ? 1 : 0;
     for (const g of GROUPS) {
       goal['lift' + g] = view.lift?.[g] ?? 0;
@@ -468,7 +499,10 @@ export function robotView(canvas: HTMLCanvasElement): RobotView {
       const s = Math.sin(turned) * r, c = Math.cos(turned) * r;
       return place([c, 0, s], [s, 0, -c], [0, 1, 0], [x, floor, z]);
     };
-    // Floor first. The baked shade has z down its rows, so its quad is laid the other way up.
+    // Floor first. In the dark it is a pool of light around the robot, a little behind it.
+    const pool = lie(-Math.sin(now.yaw) * 130, -Math.cos(now.yaw) * 130, 300);
+    sheet(5, pool, [0.1, 0.34, 0.31], 0.9 * now.night);
+    // The baked shade has z down its rows, so its quad is laid the other way up.
     sheet(0, place([150, 0, 0], [0, 0, 150], [0, 1, 0], [0, floor, 0]), [0, 0.03, 0.03], 0.85, model.shade);
     // Straight ahead is -z; `drive` counts from +z.
     sheet(3, place([-26 * Math.cos(drive), 0, 26 * Math.sin(drive)], [40 * Math.sin(drive), 0, 40 * Math.cos(drive)], [0, 1, 0],
@@ -508,6 +542,8 @@ export function robotView(canvas: HTMLCanvasElement): RobotView {
     gl.useProgram(solid.p);
     gl.uniformMatrix4fv(su.view, false, view);
     gl.uniform3f(su.eye, ...eye);
+    gl.uniform1f(su.night, now.night);
+    gl.uniform2f(su.turn, Math.sin(now.yaw), Math.cos(now.yaw));
     const put = (part: (typeof parts)[number]) => {
       gl.bindVertexArray(part.vao);
       gl.uniformMatrix4fv(su.model, false, part.m);
@@ -525,8 +561,11 @@ export function robotView(canvas: HTMLCanvasElement): RobotView {
 
     // Marker dots and name on the cover
     const top = robot.dots + now.liftcover;
-    for (const [x, z, r, c] of DOTS) sheet(1, place([r, 0, 0], [0, 0, -r], [0, 1, 0], [x, top, z]), c, now.fadecover);
-    sheet(2, place([-46, 0, 0], [0, 7.2, 0], [0, 0, -1], [0, robot.letters + now.liftcover, robot.front]), [0.9, 0.93, 0.93], now.fadecover, letters);
+    const dim = 1 - 0.38 * now.night;
+    for (const [x, z, r, c] of DOTS)
+      sheet(1, place([r, 0, 0], [0, 0, -r], [0, 1, 0], [x, top, z]), c.map((v) => v * dim) as Vec, now.fadecover);
+    if (robot.letters && robot.front)
+      sheet(2, place([-46, 0, 0], [0, 7.2, 0], [0, 0, -1], [0, robot.letters + now.liftcover, robot.front]), [0.9, 0.93, 0.93], now.fadecover, letters);
 
     if (!settled || (moving && (name !== 'electronics') && !(name === 'whole' && touched))) wake();
   }
