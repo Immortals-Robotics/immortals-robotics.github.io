@@ -61,6 +61,6 @@ Everything visual comes from the game: field teal, robot black and ball orange a
 
 Colours are CSS custom properties in `src/styles/global.css`, with `light-dark()` holding both themes. Use the tokens instead of hex values. The visitor's OS setting picks the theme; the footer button overrides it and is remembered.
 
-Fonts (Saira, fixed at its widest, and Public Sans) are self-hosted subsets in `src/assets/fonts`. Both are under the SIL Open Font License.
+The font is Archivo, self-hosted in `src/assets/fonts` as a Latin subset with only the widths and weights we use. `robot-lettering.woff2` is nine letters of Saira for the 3D robot's shell. Both are under the SIL Open Font License.
 
 Old URLs (`/about/`, `/achievements/`, `/publications/`) redirect, see `astro.config.mjs`.

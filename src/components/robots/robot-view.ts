@@ -3,6 +3,8 @@
 // a 64 x 64 floor shade, all read by `load`. Occlusion is baked per vertex.
 // Units are millimetres: x to the robot's right seen from behind, y up, z to its rear.
 
+import letteringUrl from '../../assets/fonts/robot-lettering.woff2?url';
+
 type Vec = [number, number, number];
 type Unit = { name: string; first: number; count: number; base: number; at?: number[][]; radius?: number };
 type Header = { units: Unit[]; vertices: number; indices: number; floor: number; ball: Vec };
@@ -341,9 +343,12 @@ export function robotView(canvas: HTMLCanvasElement): RobotView {
   ];
 
   const letters = gl.createTexture()!;
-  document.fonts.load('600 100px "Saira Expanded"').finally(() => {
+  // The nine letters on the real shells, which don't use the site's font.
+  const lettering = new FontFace('Robot lettering', `url(${letteringUrl})`, { weight: '500 800' });
+  document.fonts.add(lettering);
+  lettering.load().catch(() => {}).then(() => {
     const c = Object.assign(document.createElement('canvas'), { width: 1024, height: 160 }), g = c.getContext('2d')!;
-    g.font = '600 124px "Saira Expanded", sans-serif';
+    g.font = '600 124px "Robot lettering", sans-serif';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.fillStyle = '#fff';
