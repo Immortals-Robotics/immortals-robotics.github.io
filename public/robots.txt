@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://immortals-robotics.github.io/sitemap-index.xml
+Sitemap: https://immortals.dev/sitemap-index.xml

@@ -1,6 +1,6 @@
 # Immortals Robotics website
 
-Source for <https://immortals-robotics.github.io>, the website of Immortals, a RoboCup Small Size League team.
+Source for <https://immortals.dev>, the website of Immortals, a RoboCup Small Size League team.
 
 Static site built with [Astro](https://astro.build). No client framework; the only JavaScript is the theme toggle, the mobile menu, the photo viewer, the 3D robots, the game on the Software page and the robot tops on the home page that turn to face the ball.
 
