@@ -51,7 +51,7 @@ const specs = await getCollection('robots');
 
 <robot-explorer class="explorer on-field" data-robots={JSON.stringify(ROBOTS)}>
   <div class="stage">
-    <Picture src={poster} alt="Our 2026 robot in its black cover, with coloured dots on top" formats={['avif', 'webp']} widths={[600, 1176]} sizes="(min-width: 900px) 60vw, 100vw" />
+    <Picture src={poster} alt="Our 2026 robot in its black cover, with coloured dots on top" formats={['avif', 'webp']} widths={[600, 1176]} sizes="(min-width: 1000px) 60vw, 100vw" />
     <canvas tabindex="0" role="img" aria-label="3D model of the robot. Drag or use the arrow keys to turn it."></canvas>
   </div>
   <div class="wrap panel">
@@ -270,21 +270,19 @@ const specs = await getCollection('robots');
     opacity: 0.35;
   }
 
-  @media (min-width: 900px) {
+  @media (min-width: 1000px) {
     .stage {
       height: clamp(34rem, 82vh, 50rem);
     }
 
-    /* The robot stands to the right of the text (`shift` in robot-view.ts); what reaches behind the text or the buttons fades out. */
+    /* The robot stands between the text and the list of parts (`shift` in robot-view.ts); what reaches behind the text fades out. */
     .stage canvas {
-      height: calc(100% - 4rem);
-      mask: linear-gradient(90deg, transparent 20%, #000 40%) intersect, linear-gradient(0deg, transparent, #000 4rem);
+      mask: linear-gradient(90deg, transparent 24%, #000 36%) intersect, linear-gradient(0deg, transparent, #000 4rem);
     }
 
     .stage > :global(picture) {
-      left: 24%;
-      width: 76%;
-      height: calc(100% - 4rem);
+      left: 16%;
+      width: 84%;
     }
 
     .panel {
@@ -292,7 +290,7 @@ const specs = await getCollection('robots');
       inset: 0 0 auto;
       height: clamp(34rem, 82vh, 50rem); /* as the stage */
       align-content: start;
-      grid-template-columns: 20rem;
+      grid-template-columns: min(20rem, 27vw);
       padding-block: clamp(2rem, 5vw, 4rem);
       pointer-events: none;
     }
@@ -301,13 +299,22 @@ const specs = await getCollection('robots');
       pointer-events: auto;
     }
 
-    /* Below the robot: its middle is at 62% of the width, see `shift`. */
+    .years {
+      flex-wrap: nowrap;
+    }
+
     .parts {
       position: absolute;
-      bottom: 1.75rem;
-      left: 62%;
-      translate: -50%;
-      flex-wrap: nowrap;
+      right: var(--gutter);
+      top: 50%;
+      translate: 0 -50%;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .parts button {
+      font-size: 1.25rem;
     }
 
     .parts[inert] {
