@@ -84,8 +84,7 @@ export class Match {
 
   private constructor(private program: Program) {}
 
-  static async load(url: string) {
-    const bytes = await (await fetch(url)).arrayBuffer();
+  static async load(bytes: BufferSource) {
     const { instance } = await WebAssembly.instantiate(bytes, {});
     return new Match(instance.exports as unknown as Program);
   }

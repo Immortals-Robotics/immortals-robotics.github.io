@@ -273,7 +273,7 @@ const [first] = Object.values(LAYERS);
         if (visible && !this.classList.contains('is-loading')) {
           this.classList.add('is-loading');
           try {
-            match = await Match.load(this.dataset.src!);
+            match = await Match.load(await (await fetch(this.dataset.src!)).arrayBuffer());
           } catch (e) {
             $('.now').textContent = 'The match could not be loaded.';
             throw e;

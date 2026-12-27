@@ -3,6 +3,7 @@ import { Picture } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import LiveMatch from '../components/software/LiveMatch.astro';
+import Layers from '../components/software/Layers.astro';
 import ChipKick from '../components/software/ChipKick.astro';
 import rust from '../assets/software/tyr-gui.png';
 import csharp from '../assets/software/tyrsharp.png';
@@ -36,6 +37,19 @@ const VERSIONS = [
   </PageHeader>
 
   <LiveMatch />
+
+  <section class="section" aria-labelledby="layers-title">
+    <div class="wrap">
+      <div class="split">
+        <h2 id="layers-title">How the software works</h2>
+        <p class="lead">
+          The same moment of a simulated match, five times. Each sheet is what one step of the software makes of the one
+          above it.
+        </p>
+      </div>
+      <Layers />
+    </div>
+  </section>
 
   <section class="section on-soft" aria-labelledby="replay-title">
     <div class="wrap">

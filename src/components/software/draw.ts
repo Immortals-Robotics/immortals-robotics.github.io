@@ -1,6 +1,7 @@
 // Draws one moment of the match from above on a 2D canvas. Millimetres on the field, x along it, y up.
 import { PATTERNS } from '../../data/patterns';
 import { ROBOTS, robotAt, type Draw, type Frame } from './match';
+import { DOTS, ROLES, SHAPES, ways } from './shapes';
 
 export type Layer = 'tracking' | 'roles' | 'zones' | 'paths' | 'code';
 
@@ -26,17 +27,11 @@ export interface Scene {
 }
 
 const TAU = Math.PI * 2;
-/** By `RoleKind` in crates/soccer/src/role.rs. */
-const ROLES = ['Goalie', 'Defender', 'Attacker', 'Supporter', 'Marking', 'Wall', 'Wall', 'Kicker', 'Placing', 'Penalty', 'Waiting', 'Waiting', 'Runner'];
 const MARK = 4;
 const BLUE = 1;
 
-const LID = new Path2D('M-71.2-55A90 90 0 1 0 71.2-55Z');
-const DOTS = [[-54.8, -35], [54.8, -35], [-35, 54.8], [35, 54.8]];
-const LINES = new Path2D(
-  'M-6000-4500H6000V4500H-6000ZM0-4500V4500M-6000-1800H-4200V1800H-6000M6000-1800H4200V1800H6000' +
-    'M500 0A500 500 0 1 0-500 0A500 500 0 1 0 500 0M-6000-900H-6180V900H-6000M6000-900H6180V900H6000',
-);
+const LID = new Path2D(SHAPES.lid);
+const LINES = new Path2D(SHAPES.lines);
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
@@ -121,21 +116,8 @@ export function draw(canvas: HTMLCanvasElement, scene: Scene, view: View) {
     }
   }
   if (layer === 'paths') {
-    let round = false;
-    for (const { shape, stroke, points } of from('nav/')) {
-      if (shape !== 1) continue;
-      // A way round comes first and in blue, and then the part of it that is driven now.
-      const part = round && stroke[0] === 0;
-      round = stroke[0] !== 0;
-      if (part) continue;
-      // Paths begin where the robot will be when the command reaches it.
-      let start: number[] = [], least = 600;
-      for (let i = ROBOTS / 2; i < ROBOTS; i++) {
-        const { there, x, y } = robot(i), distance = Math.hypot(x - points[0], y - points[1]);
-        if (there && distance < least) [start, least] = [[x, y], distance];
-      }
-      line([...start, ...points], '#fff', 2);
-    }
+    const robots = Array.from({ length: ROBOTS / 2 }, (_, i) => robot(ROBOTS / 2 + i));
+    for (const way of ways(from('nav/'), robots)) line(way, '#fff', 2);
     from('nav/').filter((d) => d.shape === 0).forEach(({ points: [x, y] }) => disc(x, y, 4 * px, '#fff'));
   }
   if (layer === 'roles') {
