@@ -2,7 +2,7 @@
 import { Picture } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import PageHeader from '../components/PageHeader.astro';
-import MatchReplay from '../components/software/MatchReplay.astro';
+import LiveMatch from '../components/software/LiveMatch.astro';
 import gui from '../assets/software/tyr-gui.png';
 
 // Time per decision in ms, replaying part of a real 11 against 11 match and playing both teams, on an Apple M2 Pro.
@@ -30,7 +30,7 @@ const VERSIONS = [
     </p>
   </PageHeader>
 
-  <MatchReplay />
+  <LiveMatch />
 
   <section class="section" aria-labelledby="time-title">
     <div class="wrap">
