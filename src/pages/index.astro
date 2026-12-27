@@ -47,8 +47,12 @@ const robots = [
     </div>
   </section>
 
-  <section class="podiums on-black" aria-label="Podium finishes">
+  <section class="podiums on-soft" aria-labelledby="results-title">
     <div class="wrap">
+      <div class="title">
+        <h2 id="results-title">Our results</h2>
+        <a class="btn btn-line" href="/results/" aria-label="Details about our results">Details</a>
+      </div>
       <ol role="list">
         {
           podiums.map(({ data }) => (
@@ -60,12 +64,11 @@ const robots = [
           ))
         }
       </ol>
-      <p><a href="/results/">All results and photos</a></p>
     </div>
   </section>
 
   <section class="robots on-field" aria-labelledby="robots-title">
-    <div class="wrap">
+    <div class="wrap title">
       <h2 id="robots-title">Our robots</h2>
       <a class="btn btn-line" href="/robots/" aria-label="Details about our robots">Details</a>
     </div>
@@ -84,20 +87,19 @@ const robots = [
     </ul>
   </section>
 
-  <section class="section" aria-labelledby="match-title">
-    <div class="wrap match">
-      <div class="stack">
-        <h2 id="match-title">How a match works</h2>
-        <p class="lead">
-          Cameras above the field see the ball and every robot. Each team's computer decides what its robots do and sends
-          them commands by radio, many times a second.
-        </p>
-        <p>
-          <a href="/software/">Our software</a><br />
-          <a href="/robots/#league">Field and robot sizes</a>
-        </p>
+  <section class="software" aria-labelledby="software-title">
+    <div class="wrap">
+      <div class="title">
+        <h2 id="software-title">Our software</h2>
+        <a class="btn btn-line" href="/software/" aria-label="Details about our software">Details</a>
       </div>
-      <MatchDiagram />
+      <div class="match">
+        <p class="lead">
+          Cameras above the field see the ball and every robot. Our software decides what our robots do and sends them
+          commands by radio, many times a second. The other team does the same with its own.
+        </p>
+        <MatchDiagram />
+      </div>
     </div>
   </section>
 
@@ -159,6 +161,7 @@ const robots = [
 
   .hero {
     position: relative;
+    background: var(--carpet);
     display: grid;
     align-items: center;
     overflow: hidden;
@@ -176,8 +179,17 @@ const robots = [
     mask-image: linear-gradient(transparent, #000 7rem);
   }
 
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: var(--dim);
+  }
+
   .hero .wrap {
     position: relative;
+    z-index: 2;
     padding-block: 3rem 5rem;
   }
 
@@ -224,6 +236,7 @@ const robots = [
   }
 
   .podiums ol {
+    margin-top: clamp(1.5rem, 3vw, 2.25rem);
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
     gap: 1.75rem 1.5rem;
@@ -240,16 +253,9 @@ const robots = [
     font-size: clamp(3.5rem, 7vw, 5.9rem);
   }
 
-  .podiums p {
-    margin-top: 1.75rem;
-  }
-
   /* ---------- Robots ---------- */
 
-  .robots .wrap {
-    display: flex;
-    align-items: center;
-    gap: 1.25rem;
+  .robots .title {
     padding-block: clamp(2rem, 4vw, 3.25rem) 0.5rem;
   }
 
@@ -259,7 +265,7 @@ const robots = [
       position: relative;
     }
 
-    .robots .wrap {
+    .robots .title {
       position: absolute;
       inset: 0 0 auto;
       z-index: 1;
@@ -309,10 +315,6 @@ const robots = [
     margin-top: 0.35rem;
   }
 
-  .robots .btn {
-    padding: 0.5rem 1rem;
-  }
-
   /* As dark as on the Robots page: it isn't finished. */
   .robot-2027 {
     background: #08110f;
@@ -333,17 +335,26 @@ const robots = [
     }
   }
 
-  /* ---------- Match ---------- */
+  /* ---------- Software ---------- */
+
+  .software {
+    padding-block: clamp(2rem, 4vw, 3.25rem) var(--space);
+  }
 
   .match {
+    margin-top: 1.5rem;
     display: grid;
-    align-items: center;
     gap: 2.5rem clamp(2rem, 5vw, 4rem);
   }
 
   @media (min-width: 900px) {
     .match {
       grid-template-columns: 1fr 1.9fr;
+    }
+
+    /* The drawing's top left is empty, so it can start beside the heading. */
+    .match :global(svg) {
+      margin-top: -3.5rem;
     }
   }
 
