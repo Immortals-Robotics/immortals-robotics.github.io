@@ -71,7 +71,7 @@ const robots = defineCollection({
       year: z.number().int(),
       /** Label to value. The newest robot's labels are the rows of the table. */
       specs: z.record(z.string(), z.string()),
-      images: z.array(z.object({ src: image(), alt: z.string() })).default([]),
+      images: z.array(z.object({ src: image(), alt: z.string(), caption: z.string() })).default([]),
     }),
 });
 
