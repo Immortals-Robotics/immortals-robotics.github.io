@@ -38,14 +38,9 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 /** Robots are drawn a bit larger than life, and more so where the field is small. */
 export const enlarged = (scale: number) => Math.max(1.2, 0.105 / scale);
 
-/** The whole length of the field when there is room, else a part of it around `x`, `y`. */
-export function fit(width: number, height: number, x: number, y: number): View {
-  const scale = Math.max(width / 12900, 0.058);
-  const within = (v: number, half: number, view: number) => {
-    const room = Math.max(0, half + 350 - view / scale / 2);
-    return Math.max(-room, Math.min(room, v));
-  };
-  return { scale, cx: within(x, 6000, width), cy: within(y, 4500, height) };
+/** The whole field and what is around it, where robots can be dropped. */
+export function fit(width: number, height: number): View {
+  return { scale: Math.min(width / 12900, height / 9700), cx: 0, cy: 0 };
 }
 
 export function draw(canvas: HTMLCanvasElement, scene: Scene, view: View) {
@@ -185,7 +180,7 @@ export function draw(canvas: HTMLCanvasElement, scene: Scene, view: View) {
   }
 
   if (layer === 'roles') {
-    g.font = `600 ${13 * px}px ${css.fontFamily}`;
+    g.font = `600 ${Math.max(10, Math.min(13, scale * 230)) * px}px ${css.fontFamily}`;
     g.textAlign = 'center';
     g.strokeStyle = field;
     g.lineWidth = 4 * px;
@@ -236,7 +231,7 @@ export function draw(canvas: HTMLCanvasElement, scene: Scene, view: View) {
 
   /** A closer look at the ball: what the cameras report, what we make of it, and where it is. */
   function lens() {
-    const r = Math.min(120, width * 0.2), zoom = 0.42;
+    const r = Math.min(120, width * 0.15), zoom = 0.42;
     const side = (bx - view.cx) * scale > 0 ? -1 : 1;
     const x = width / 2 + side * (width / 2 - r - 28), y = r + 20;
     g.save();
