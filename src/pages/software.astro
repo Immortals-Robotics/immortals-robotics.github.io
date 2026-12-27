@@ -32,9 +32,8 @@ const VERSIONS = [
 >
   <PageHeader title="Software" view={false}>
     <p>
-      The match below runs in your browser. It is <a href="https://github.com/Immortals-Robotics/tyr-rs">tyr-rs</a>, our
-      newest software, playing both teams in our own simulator. It follows the game, decides what each robot should do and
-      sends the commands, 100 times a second.
+      This match runs in your browser, played by <a href="https://github.com/Immortals-Robotics/tyr-rs">tyr-rs</a>, our
+      newest software.
     </p>
   </PageHeader>
 
@@ -45,8 +44,7 @@ const VERSIONS = [
       <div class="split">
         <h2 id="architecture-title">How the software works</h2>
         <p class="lead">
-          This is tyr-rs. The part that plays is a few pure functions. Everything that touches the outside world, from
-          sockets to clocks, is a shell around them.
+          This is tyr-rs: a few pure functions that play, and a shell around them for the outside world.
         </p>
       </div>
       <Architecture />
