@@ -6,6 +6,7 @@ import Place from '../components/Place.astro';
 import RobotTop from '../components/RobotTop.astro';
 import MatchDiagram from '../components/MatchDiagram.astro';
 import JoinBand from '../components/JoinBand.astro';
+import { SITE } from '../data/site';
 import hero from '../assets/robots/hero.jpg';
 import robot2011 from '../assets/robots/home-2011.webp';
 import robot2026 from '../assets/robots/home-2026.webp';
@@ -37,8 +38,8 @@ const robots = [
     <div class="wrap">
       <h1>We build robots that play soccer</h1>
       <p class="lead">
-        Immortals is a RoboCup Small Size League team. We have been designing, building and programming our robots since
-        2008.
+        Immortals is a <a href={SITE.league}>RoboCup Small Size League</a> team. We have been designing, building and
+        programming our robots since 2008.
       </p>
       <p class="actions">
         <a class="btn" href="/hardware/">See the robots</a>
