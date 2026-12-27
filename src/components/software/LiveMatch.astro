@@ -9,31 +9,31 @@ const REVISION = '654aab6';
 const LAYERS = {
   paths: {
     label: 'Paths',
-    text: 'Each blue robot gets the fastest path we can find to where it should be, around the other robots and the areas it may not enter. The paths are planned again 100 times a second. Drag a robot into the way of another one.',
+    text: 'The fastest path we can find for each blue robot, planned again 100 times a second. Drag a robot into the way.',
   },
   roles: {
     label: 'Roles',
-    text: 'Every robot gets a job, such as goalie, defender or marking one opponent. We compare what each job would cost each robot, mostly the time to get there, and pick the cheapest combination. Take a robot off the field and the others share out its job.',
+    text: 'Every job goes to the robot it costs least, mostly in time to get there. Take a robot off and the others share its job.',
   },
   zones: {
     label: 'Zones',
-    text: 'The field is split into 24 zones, scored by how good a shot from there would be. Orange is good for blue and dark is dangerous. Robots with nothing more urgent to do go and stand in the best ones. Move the ball and the scores follow.',
+    text: 'How good a shot from each zone would be. Orange is good for blue, dark is dangerous. Move the ball and the scores follow.',
   },
   tracking: {
     label: 'Tracking',
-    text: 'The circle is a closer look at the ball. The crosses are what two cameras report, a little wrong and always a little late. The ring is where our software thinks the ball is now, and the orange line is where it will go.',
+    text: 'The circle is a closer look at the ball. The crosses are what two cameras report, the ring is where we think it is now, and the line is where it will go.',
   },
   code: {
     label: 'Code',
-    text: 'These are the drawings our software makes for us while it plays. Each comes from a line of code. Point at one to see which.',
+    text: 'What the software draws for us while it plays. Point at a drawing to see the line of code behind it.',
   },
 };
 const [first] = Object.values(LAYERS);
 ---
 
 <live-match class="on-field" data-src={programUrl} data-code={`https://github.com/Immortals-Robotics/tyr-rs/blob/${REVISION}/`}>
-  <canvas role="img" aria-label="A simulated match seen from above, with our software playing both teams. The ball and the robots can be dragged."></canvas>
   <div class="wrap">
+    <canvas role="img" aria-label="A simulated match seen from above, with our software playing both teams. The ball and the robots can be dragged."></canvas>
     <div class="player">
       <button class="play" type="button" aria-label="Play">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
@@ -45,21 +45,23 @@ const [first] = Object.values(LAYERS);
       <button class="slow" type="button" aria-pressed="false">Slow</button>
       <button class="new" type="button">New match</button>
     </div>
-    <p class="state"><span class="score">Yellow 0 : 0 Blue</span><span class="now" aria-live="polite">Loading the match</span></p>
-    <div class="layers" role="group" aria-label="What to show">
-      {
-        Object.entries(LAYERS).map(([key, { label, text }], i) => (
-          <button type="button" data-layer={key} data-text={text} aria-pressed={i ? 'false' : 'true'}>
-            {label}
-          </button>
-        ))
-      }
-    </div>
-    <div class="text">
-      <p class="lead"><span>{first.text}</span> <a class="line" hidden></a></p>
-      <p class="muted">
-        Drag the ball or a robot. Let go while moving to throw the ball, and drop a robot outside the lines to take it off.
-      </p>
+    <div class="side">
+      <p class="state"><span class="score">Yellow 0 : 0 Blue</span><span class="now" aria-live="polite">Loading the match</span></p>
+      <div class="layers" role="group" aria-label="What to show">
+        {
+          Object.entries(LAYERS).map(([key, { label, text }], i) => (
+            <button type="button" data-layer={key} data-text={text} aria-pressed={i ? 'false' : 'true'}>
+              {label}
+            </button>
+          ))
+        }
+      </div>
+      <div class="text">
+        <p class="lead"><span>{first.text}</span> <a class="line" hidden></a></p>
+        <p class="muted">
+          Drag the ball or a robot. Throw the ball, or drop a robot outside the lines to take it off.
+        </p>
+      </div>
     </div>
   </div>
 </live-match>
@@ -84,7 +86,7 @@ const [first] = Object.values(LAYERS);
       let match: Match | undefined, layer = layers[0].dataset.layer as Layer;
       let time = 0, before = 0, request = 0, seed = 1, visible = false, sliding = false, slow = false;
       let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-      let view: View = { scale: 1, cx: 0, cy: 0 }, follow = { x: 0, y: 0 };
+      let view: View = { scale: 1, cx: 0, cy: 0 };
       let held: Held | undefined, picked: Draw | undefined;
 
       const show = () => {
@@ -94,12 +96,7 @@ const [first] = Object.values(LAYERS);
         const get = (t: number) => match!.frame(t) ?? match!.before.get(t);
         const frame = get(tick);
         if (!frame) return;
-        if (!held) {
-          const k = playing ? 0.04 : 1;
-          follow.x += (frame.ball[0] - follow.x) * k;
-          follow.y += (frame.ball[1] - follow.y) * k;
-          view = fit(canvas.clientWidth, canvas.clientHeight, follow.x, follow.y);
-        }
+        view = fit(canvas.clientWidth, canvas.clientHeight);
         const recent = Array.from({ length: 8 }, (_, i) => get(tick - i * STRIDE)).filter((f) => f !== undefined);
         const differs = match.differs && tick <= match.now;
         draw(canvas, {
@@ -146,7 +143,6 @@ const [first] = Object.values(LAYERS);
       const restart = () => {
         match!.start(seed, LINE_UP);
         time = match!.now;
-        follow = { x: 0, y: 0 };
         update();
       };
 
@@ -294,21 +290,16 @@ const [first] = Object.values(LAYERS);
 
   canvas {
     display: block;
-    width: 100%;
-    height: clamp(24rem, 66svh, 60vw);
+    width: calc(100% + 2 * var(--gutter));
+    margin-inline: calc(-1 * var(--gutter));
+    aspect-ratio: 129 / 97;
     user-select: none;
     -webkit-user-select: none;
   }
 
-  @media (max-width: 760px) {
-    canvas {
-      height: 60svh;
-    }
-  }
-
   .wrap {
     display: grid;
-    gap: 1.25rem clamp(2rem, 6vw, 5rem);
+    gap: 0.75rem 3rem;
   }
 
   .player {
@@ -365,7 +356,6 @@ const [first] = Object.values(LAYERS);
     flex-wrap: wrap;
     gap: 0.25rem 1.5rem;
     max-width: none;
-    margin-top: -1rem;
     font-weight: 500;
   }
 
@@ -382,6 +372,7 @@ const [first] = Object.values(LAYERS);
     flex-wrap: wrap;
     align-content: start;
     gap: 0.25rem 1.5rem;
+    margin-block: 1.25rem;
   }
 
   .muted {
@@ -390,22 +381,30 @@ const [first] = Object.values(LAYERS);
 
   @media (max-width: 899px) {
     .lead {
-      min-height: 11.6em;
+      min-height: 7.2em;
     }
   }
 
+  /* The field with its controls fits the window, and the rest goes beside it. */
   @media (min-width: 900px) {
+    canvas {
+      width: 100%;
+      margin: 0;
+    }
+
     .wrap {
-      grid-template-columns: max-content minmax(0, 1fr);
+      grid-template-columns: minmax(0, max(32rem, (100svh - 19rem) * 1.33)) minmax(17rem, 1fr);
+      grid-template-rows: auto 1fr;
+      align-items: start;
     }
 
-    .player,
-    .state {
-      grid-column: 1 / -1;
+    .side {
+      grid-area: 1 / 2 / 3;
+      padding-top: 1rem;
     }
 
-    .lead {
-      min-height: 5.8em;
+    .layers {
+      margin-block: 2rem 1.25rem;
     }
   }
 </style>
