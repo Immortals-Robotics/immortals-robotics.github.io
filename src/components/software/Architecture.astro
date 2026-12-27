@@ -1,0 +1,277 @@
+---
+// How tyr-rs is put together, from its crates/tyr (live.rs, pipeline.rs, streams.rs) and CLAUDE.md. Drawn twice: wide,
+// and tall for phones. What is teal is a pure function, and the rest is the shell around them.
+const JOBS = 11;
+const cells = (x: number, y: number, columns: number) =>
+  Array.from({ length: JOBS }, (_, i) => `M${x + (i % columns) * 13} ${y + Math.floor(i / columns) * 13}h10v10h-10z`).join('');
+const teeth = (from: number, to: number, y: number) => Array.from({ length: Math.floor((to - from) / 12) }, (_, i) => `M${from + i * 12} ${y}v7`).join('');
+const TEAMS = ['Yellow', 'Blue'];
+
+const DETAILS = [
+  {
+    title: 'Pure step functions',
+    text: 'Vision, referee, soccer and nav are plain data and one function each. The linter bans clocks, threads and sockets in them, and a tick allocates nothing. Time is an input, and random numbers are part of the state.',
+  },
+  {
+    title: 'One pipeline, three drivers',
+    text: 'Live, the simulator and a replay differ only in where packets and time come from and where commands go. The match at the top of this page is one more driver, for the browser.',
+  },
+  {
+    title: 'Threads',
+    text: 'Perception runs for every packet, and each team at 100 Hz. Between them is one slot with the newest world, and no team ever waits for it. Paths are planned in parallel, a job per robot, and come out the same on any number of threads.',
+  },
+  {
+    title: 'The recording',
+    text: 'Packets, worlds, commands, drawings and logs go to memory-mapped files, with a snapshot of all state every 2 seconds. A replay starts at any snapshot and has to give the same bytes. If the disk is too slow we lose records, not ticks.',
+  },
+  {
+    title: 'When something breaks',
+    text: 'A panic costs one tick. The module starts afresh, the last good commands hold for up to 100 ms, and then the robots stop. The GUI is a program of its own, so the match goes on when it crashes.',
+  },
+  {
+    title: 'Changing the AI while it plays',
+    text: 'In development the AI is a library. After a build the running match goes on with the new code from the next tick, and keeps its state as long as the type of it has not changed.',
+  },
+];
+---
+
+<svg class="wide" viewBox="0 0 1160 452" role="img" aria-label="Packets come from the network, the simulator or a recording. Perception turns them into the newest world, each team turns that into commands, and everything on the way is recorded. The GUI and the replay read the recording.">
+  <g class="wire">
+    <path class="on" d="M150 60C215 60 205 145 262 145H296"></path>
+    <path d="M150 145H262M150 230C215 230 205 145 262 145"></path>
+    <path class="on" d="M508 145H548M624 145C665 145 650 78 690 78H706M624 145C665 145 650 212 690 212H706M950 78C990 78 975 145 1004 145M950 212C990 212 975 145 1004 145M1004 145C1040 145 1030 60 1062 60"></path>
+    <path d="M1004 145H1062M1004 145C1040 145 1030 230 1062 230"></path>
+  </g>
+  <g class="drop">
+    <path d="M262 145V340M586 184V340M752 252V340M1004 145V340"></path>
+  </g>
+  <circle class="switch" cx="262" cy="145" r="6"></circle>
+  <circle class="switch" cx="1004" cy="145" r="6"></circle>
+
+  <g class="ends">
+    <text x="0" y="56">Network</text><text class="small" x="0" y="75">cameras, referee</text>
+    <text x="0" y="141">Simulator</text><text class="small" x="0" y="160">our own</text>
+    <text x="0" y="226">Replay</text><text class="small" x="0" y="245">a recording</text>
+    <text x="1072" y="56">Robots</text><text class="small" x="1072" y="75">by radio</text>
+    <text x="1072" y="150">Simulator</text>
+    <text x="1072" y="226">Compare</text><text class="small" x="1072" y="245">byte for byte</text>
+  </g>
+
+  <path class="thread" d="M284 60h224v170h-224z"></path>
+  <text class="small" x="284" y="50">Perception thread</text>
+  <path class="pure" d="M300 78h192v58h-192zM300 154h192v58h-192z"></path>
+  <text class="in" x="316" y="112">vision</text><text class="in" x="316" y="188">referee</text>
+
+  <path class="slot" d="M548 106h76v78h-76z"></path>
+  <text class="mid" x="586" y="141">World</text><text class="small mid" x="586" y="160">newest</text>
+
+  {TEAMS.map((team, i) => (
+    <g transform={`translate(0 ${i * 134})`}>
+      <path class="thread" d="M694 42h256v72h-256z"></path>
+      <text class="small" x="694" y="32">{team} thread</text>
+      <path class="pure" d="M706 54h92v48h-92zM806 54h64v48h-64z"></path>
+      <text class="in" x="718" y="83">soccer</text>
+      <text class="in" x="816" y="75">nav</text>
+      <path class="jobs" transform="translate(812 82) scale(0.62)" d={cells(0, 0, 6)}></path>
+      <path class="shell" d="M878 54h62v48h-62z"></path>
+      <text class="in mid" x="909" y="83">safety</text>
+    </g>
+  ))}
+
+  <path class="tape" d="M0 340h1160v46h-1160z"></path>
+  <path class="teeth" d={teeth(6, 1160, 340)}></path>
+  <g class="on-tape">
+    <text x="16" y="370">Recording</text>
+    <text class="mid" x="262" y="370">packets</text>
+    <text class="mid" x="586" y="370">worlds</text>
+    <text class="mid" x="776" y="370">drawings, logs, state</text>
+    <text class="mid" x="1004" y="370">commands</text>
+  </g>
+  <g class="wire">
+    <path class="back" d="M40 340V262"></path>
+    <path class="back" d="M1100 386V414"></path>
+  </g>
+  <path class="tip" d="M34 264l6-11 6 11zM1094 412l6 11 6-11z"></path>
+  <text x="1160" y="443" text-anchor="end">GUI, a program of its own</text>
+  <g class="key">
+    <path class="pure" d="M0 427h14v14h-14z"></path><text class="small" x="22" y="439">pure function</text>
+    <path class="shell" d="M132 427h14v14h-14z"></path><text class="small" x="154" y="439">shell</text>
+  </g>
+</svg>
+
+<svg class="tall" viewBox="0 0 354 668" aria-hidden="true">
+  <g class="wire">
+    <path class="on" d="M40 44C40 74 142 60 142 92V112"></path>
+    <path d="M142 44V92M244 44C244 74 142 60 142 92"></path>
+    <path class="on" d="M142 208V240M142 288C142 312 68 300 68 326V340M142 288C142 312 216 300 216 326V340M68 512C68 540 142 526 142 554M216 512C216 540 142 526 142 554M142 554C142 588 40 572 40 602"></path>
+    <path d="M142 554V602M142 554C142 588 244 572 244 602"></path>
+  </g>
+  <g class="drop"><path d="M142 92H308M184 264H308M280 440H308M142 554H308"></path></g>
+  <circle class="switch" cx="142" cy="92" r="5"></circle>
+  <circle class="switch" cx="142" cy="554" r="5"></circle>
+  <g class="ends">
+    <text class="mid" x="40" y="18">Network</text><text class="small mid" x="40" y="35">cameras</text>
+    <text class="mid" x="142" y="18">Simulator</text>
+    <text class="mid" x="244" y="18">Replay</text><text class="small mid" x="244" y="35">a recording</text>
+    <text class="mid" x="40" y="622">Robots</text>
+    <text class="mid" x="142" y="622">Simulator</text>
+    <text class="mid" x="244" y="622">Compare</text>
+  </g>
+  <path class="thread" d="M10 112h264v96h-264z"></path>
+  <text class="small" x="20" y="131">Perception thread</text>
+  <path class="pure" d="M20 142h118v54h-118zM146 142h118v54h-118z"></path>
+  <text class="in mid" x="79" y="174">vision</text><text class="in mid" x="205" y="174">referee</text>
+  <path class="slot" d="M100 240h84v48h-84z"></path>
+  <text class="mid" x="142" y="261">World</text><text class="small mid" x="142" y="278">newest</text>
+  {TEAMS.map((team, i) => (
+    <g transform={`translate(${i * 148} 0)`}>
+      <path class="thread" d="M4 340h128v172h-128z"></path>
+      <text class="small" x="14" y="359">{team} thread</text>
+      <path class="pure" d="M14 368h108v40h-108zM14 414h108v40h-108z"></path>
+      <text class="in" x="24" y="393">soccer</text><text class="in" x="24" y="439">nav</text>
+      <path class="jobs" transform="translate(62 425) scale(0.68)" d={cells(0, 0, 6)}></path>
+      <path class="shell" d="M14 460h108v40h-108z"></path><text class="in" x="24" y="485">safety</text>
+    </g>
+  ))}
+  <path class="tape" d="M308 0h40v668h-40z"></path>
+  <g class="on-tape">
+    <text class="mid" transform="translate(333 92) rotate(90)">packets</text>
+    <text class="mid" transform="translate(333 264) rotate(90)">worlds</text>
+    <text class="mid" transform="translate(333 430) rotate(90)">drawings, logs, state</text>
+    <text class="mid" transform="translate(333 588) rotate(90)">commands</text>
+  </g>
+  <g class="wire"><path class="back" d="M308 14H288M308 652H250"></path></g>
+  <path class="tip" d="M290 8l-11 6 11 6zM252 646l-11 6 11 6z"></path>
+  <text x="234" y="657" text-anchor="end">GUI, a program of its own</text>
+</svg>
+
+<dl>
+  {DETAILS.map(({ title, text }) => (
+    <div>
+      <dt>{title}</dt>
+      <dd>{text}</dd>
+    </div>
+  ))}
+</dl>
+
+<style>
+  svg {
+    display: block;
+    width: 100%;
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+
+  .wide {
+    display: none;
+  }
+
+  text {
+    fill: var(--text);
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .small {
+    fill: var(--muted);
+    font-size: 13.5px;
+    font-weight: 400;
+  }
+
+  .mid {
+    text-anchor: middle;
+  }
+
+  .in {
+    fill: #fff;
+  }
+
+  .on-tape text {
+    fill: var(--black);
+    font-size: 14.5px;
+  }
+
+  .wire path {
+    fill: none;
+    stroke: light-dark(#a9b8b8, #4b6062);
+    stroke-width: 2;
+  }
+
+  .wire .on {
+    stroke: var(--text);
+    stroke-width: 2.5;
+  }
+
+  .wire .back {
+    stroke: var(--ball);
+    stroke-width: 2.5;
+  }
+
+  .tip,
+  .tape {
+    fill: var(--ball);
+  }
+
+  .teeth {
+    stroke: rgb(0 0 0 / 0.3);
+  }
+
+  .drop path {
+    fill: none;
+    stroke: var(--ball);
+    stroke-width: 2;
+    stroke-dasharray: 2 5;
+    stroke-linecap: round;
+  }
+
+  .switch {
+    fill: var(--text);
+  }
+
+  .thread {
+    fill: light-dark(#e3ecee, #1b282a);
+  }
+
+  .pure {
+    fill: light-dark(var(--carpet), #0e6a61);
+  }
+
+  .shell {
+    fill: light-dark(#24383b, #3f5558);
+  }
+
+  .slot {
+    fill: var(--bg);
+    stroke: var(--text);
+    stroke-width: 2.5;
+  }
+
+  .jobs {
+    fill: rgb(255 255 255 / 0.75);
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 1.75rem 2.5rem;
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0.25rem 0 0;
+    color: var(--muted);
+  }
+
+  @media (min-width: 760px) {
+    .wide {
+      display: block;
+    }
+
+    .tall {
+      display: none;
+    }
+  }
+</style>

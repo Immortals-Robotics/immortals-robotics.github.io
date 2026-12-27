@@ -53,7 +53,7 @@ docs/                   brand palette
 
 `components/software/LiveMatch.astro` runs `assets/software/tyr.wasm`: [tyr-rs](https://github.com/Immortals-Robotics/tyr-rs) at 654aab6, with its simulator and both teams' software, compiled to WebAssembly. `match.ts` steps it, keeps the last 20 seconds and goes back in them, and `draw.ts` draws it. `tools/tyr-web/build.sh` builds it. After a rebuild, look at all five layers on the page: they find their drawings by source file, and show nothing if the paths are wrong.
 
-`Layers.astro` draws how the software works from the same program: it plays seed 8 up to tick 830 while the site is built. A new `tyr.wasm` plays another match, so look at the drawing after a rebuild too, and pick another moment if it is a dull one.
+`Architecture.astro` draws how tyr-rs is put together. Keep it in step with `CLAUDE.md` and `crates/tyr/src/live.rs` there. `Layers.astro` draws one moment of a match from the same program as the live match: it plays seed 8 up to tick 830 while the site is built. A new `tyr.wasm` plays another match, so look at the drawing after a rebuild too, and pick another moment if it is a dull one.
 
 ### Images
 
