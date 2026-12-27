@@ -3,10 +3,9 @@ import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import PageHeader from '../components/PageHeader.astro';
 
-// Newest first; within a year, the file's order.
-const papers = (await getCollection('publications'))
-  .map(({ id, data }) => ({ id, ...data }))
-  .sort((a, b) => (b.year ?? 0) - (a.year ?? 0) || a.position - b.position);
+// Newest year first; within a year, the file's order.
+const papers = (await getCollection('publications')).sort((a, b) => a.data.position - b.data.position);
+const years = [...new Set(papers.map((p) => p.data.year))].sort((a, b) => b - a);
 ---
 
 <Layout
@@ -17,25 +16,29 @@ const papers = (await getCollection('publications'))
     <p>Papers about our robots and software.</p>
   </PageHeader>
 
-  <ol class="wrap section" role="list">
+  <div class="wrap section">
     {
-      papers.map((p) => (
-        <li id={p.id}>
-          <span class="year display">{p.year}</span>
-          <div>
-            <h2>{p.url ? <a href={p.url}>{p.title}</a> : p.title}</h2>
-            {p.award && <p>{p.award}</p>}
-            {p.venue && <p>{p.venue}</p>}
-            {p.authors.length > 0 && <p class="muted">{p.authors.join(', ')}</p>}
-          </div>
-        </li>
+      years.map((year) => (
+        <section>
+          <h2>{year}</h2>
+          <ul role="list">
+            {papers.filter((p) => p.data.year === year).map(({ id, data: p }) => (
+              <li id={id}>
+                <h3>{p.url ? <a href={p.url}>{p.title}</a> : p.title}</h3>
+                {p.award && <p>{p.award}</p>}
+                {p.venue && <p>{p.venue}</p>}
+                {p.authors.length > 0 && <p class="muted">{p.authors.join(', ')}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
       ))
     }
-  </ol>
+  </div>
 </Layout>
 
 <style>
-  li {
+  section {
     display: grid;
     grid-template-columns: 6rem minmax(0, 1fr);
     align-items: baseline;
@@ -44,19 +47,23 @@ const papers = (await getCollection('publications'))
     border-top: 1px solid var(--line);
   }
 
-  li:first-child {
+  section:first-child {
     padding-top: 0;
     border-top: 0;
   }
 
-  .year {
-    color: var(--muted);
+  li + li {
+    margin-top: 1.5rem;
+  }
+
+  h2,
+  h3 {
     font-size: clamp(1.25rem, 2vw, 1.4rem);
+    letter-spacing: calc(var(--tight) / 2);
   }
 
   h2 {
-    font-size: clamp(1.25rem, 2vw, 1.4rem);
-    letter-spacing: calc(var(--tight) / 2);
+    color: var(--muted);
   }
 
   p {
@@ -64,7 +71,7 @@ const papers = (await getCollection('publications'))
   }
 
   @media (max-width: 600px) {
-    li {
+    section {
       grid-template-columns: 3rem minmax(0, 1fr);
     }
   }
