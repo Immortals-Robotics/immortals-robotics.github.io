@@ -3,6 +3,7 @@ import { Picture } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import LiveMatch from '../components/software/LiveMatch.astro';
+import Architecture from '../components/software/Architecture.astro';
 import Layers from '../components/software/Layers.astro';
 import ChipKick from '../components/software/ChipKick.astro';
 import rust from '../assets/software/tyr-gui.png';
@@ -31,22 +32,25 @@ const VERSIONS = [
 >
   <PageHeader title="Software" view={false}>
     <p>
-      This is the program that plays our matches. It follows the game, decides what each robot should do and sends the
-      commands, 100 times a second.
+      The match below runs in your browser. It is <a href="https://github.com/Immortals-Robotics/tyr-rs">tyr-rs</a>, our
+      newest software, playing both teams in our own simulator. It follows the game, decides what each robot should do and
+      sends the commands, 100 times a second.
     </p>
   </PageHeader>
 
   <LiveMatch />
 
-  <section class="section" aria-labelledby="layers-title">
+  <section class="section" aria-labelledby="architecture-title">
     <div class="wrap">
       <div class="split">
-        <h2 id="layers-title">How the software works</h2>
+        <h2 id="architecture-title">How the software works</h2>
         <p class="lead">
-          The same moment of a simulated match, five times. Each sheet is what one step of the software makes of the one
-          above it.
+          This is tyr-rs. The part that plays is a few pure functions. Everything that touches the outside world, from
+          sockets to clocks, is a shell around them.
         </p>
       </div>
+      <Architecture />
+      <h3 class="moment">One moment of a match on its way through</h3>
       <Layers />
     </div>
   </section>
@@ -146,6 +150,10 @@ const VERSIONS = [
 
   figure {
     margin-top: clamp(2rem, 4vw, 3rem);
+  }
+
+  .moment {
+    margin-top: clamp(3rem, 6vw, 4.5rem);
   }
 
   figcaption {
