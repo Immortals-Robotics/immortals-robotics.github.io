@@ -53,6 +53,8 @@ docs/                   brand palette
 
 `components/software/LiveMatch.astro` runs `assets/software/tyr.wasm`: [tyr-rs](https://github.com/Immortals-Robotics/tyr-rs) at 654aab6, with its simulator and both teams' software, compiled to WebAssembly. `match.ts` steps it, keeps the last 20 seconds and goes back in them, and `draw.ts` draws it. `tools/tyr-web/build.sh` builds it. After a rebuild, look at all five layers on the page: they find their drawings by source file, and show nothing if the paths are wrong.
 
+`Layers.astro` draws how the software works from the same program: it plays seed 8 up to tick 830 while the site is built. A new `tyr.wasm` plays another match, so look at the drawing after a rebuild too, and pick another moment if it is a dull one.
+
 ### Images
 
 Put images in `src/assets/`, not `public/`. Astro resizes them and serves WebP/AVIF at the sizes each page needs. Keep originals reasonable (≤ 2560 px on the long edge, JPEG for photos). Phone photos in HEIC must be converted to JPEG first; browsers can't display HEIC.

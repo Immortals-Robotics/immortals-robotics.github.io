@@ -1,0 +1,307 @@
+---
+// How the software works, as one real moment of a match: tyr.wasm plays up to it when the site is built, and
+// every sheet draws what one step of the software made of it.
+import { readFile } from 'node:fs/promises';
+import { PATTERNS } from '../../data/patterns';
+import { Match, ROBOTS, robotAt } from './match';
+import { DOTS, ROLES, SHAPES, ways } from './shapes';
+
+const SEED = 8, TICK = 830;
+const HALF = ROBOTS / 2;
+/** The part of the field that is shown, in mm. */
+const LEFT = -6400, RIGHT = -200, SIDE = 2500;
+/** The field seen at an angle: y runs away from us, and to the right. */
+const SCALE = 0.135, LEAN = 0.36, FLAT = 0.44, TOP = 48;
+const SIZE = 2;
+const ATTACKER = ROLES.indexOf('Attacker');
+/** Where the camera hangs, above the middle of the sheet. */
+const CAMERA = 175;
+
+const match = await Match.load(await readFile('src/assets/software/tyr.wasm'));
+match.start(SEED);
+while (match.now < TICK) match.step();
+const frame = match.frame(TICK)!;
+
+const at = (x: number, y: number, up = 0): [number, number] => [
+  (x - LEFT + (y + SIDE) * LEAN) * SCALE,
+  TOP + ((SIDE - y) * FLAT - up) * SCALE,
+];
+const [width] = at(RIGHT, SIDE);
+const [, bottom] = at(LEFT, -SIDE);
+const height = bottom;
+const middle = width / 2;
+/** Where a line that comes from straight above meets the far edge of a sheet. */
+const edge = (x: number) => Math.max(TOP, at(0, x / (LEAN * SCALE) - SIDE)[1]);
+const plane = `matrix(${SCALE} 0 ${-LEAN * SCALE} ${FLAT * SCALE} ${at(0, 0).join(' ')})`;
+const sheet = `M${LEFT} ${-SIDE}H${RIGHT}V${SIDE}H${LEFT}Z`;
+
+const robots = Array.from({ length: ROBOTS }, (_, i) => ({ ...robotAt(frame, i), i, blue: i >= HALF, id: i % HALF, speed: frame.robots.subarray(i * 14 + 10, i * 14 + 12) }))
+  .filter(({ there, x, y }) => there && x > LEFT + 100 && x < RIGHT - 100 && Math.abs(y) < SIDE - 100)
+  .sort((a, b) => b.y - a.y);
+const ours = robots.filter(({ blue }) => blue);
+const [bx, by] = frame.ball;
+const draws = frame.draws.filter(({ team }) => team === 1);
+const from = (file: string) => draws.filter(({ site }) => match.site(site).startsWith(`crates/${file}`));
+const line = (points: ArrayLike<number>) => Array.from({ length: points.length / 2 }, (_, i) => `${i ? 'L' : 'M'}${points[2 * i].toFixed(0)} ${(-points[2 * i + 1]).toFixed(0)}`).join('');
+const inside = (x: number, y: number) => x > LEFT && x < RIGHT && Math.abs(y) < SIDE;
+const place = ({ x, y, a }: { x: number; y: number; a: number }) => `translate(${x.toFixed(0)} ${(-y).toFixed(0)}) rotate(${(90 - (a * 180) / Math.PI).toFixed(1)}) scale(${SIZE})`;
+
+const all = Array.from({ length: HALF }, (_, i) => robotAt(frame, HALF + i));
+const paths = ways(from('nav/'), all).filter((way) => inside(way[0], way[1]));
+const ends = paths.map((way) => way.slice(-2)).filter(([x, y]) => inside(x, y));
+const aim = from('soccer/src/tactics/attacker.rs').find(({ shape }) => shape === 2);
+const roll = Array.from({ length: frame.roll.length / 3 }, (_, i) => [frame.roll[3 * i], frame.roll[3 * i + 1]]).flat();
+
+const STEPS = [
+  { name: 'cameras', title: 'Cameras', text: 'Cameras above the field see coloured dots and send where each one is.' },
+  { name: 'tracking', title: 'Tracking', text: 'The dots become robots and a ball: who is where, how fast they move and where the ball will roll.' },
+  { name: 'roles', title: 'Roles', text: 'What may happen now comes from the referee. Then every job goes to the robot that can do it best, and the attacker looks for a gap to shoot through.' },
+  { name: 'paths', title: 'Paths', text: 'Every robot gets the fastest path we can find to its place, around everybody else.' },
+  { name: 'robots', title: 'Robots', text: 'By radio, each robot hears how fast to drive, where to face and whether to kick. They move, the cameras see it, and it all starts again.' },
+];
+---
+
+<ol role="list">
+  <li class="again" aria-hidden="true"></li>
+  {STEPS.map(({ name, title, text }, step) => (
+    <li>
+      <div>
+        <h3>{title}</h3>
+        <p>{text}</p>
+      </div>
+      <svg viewBox={`0 ${step ? 0 : TOP - CAMERA - 26} ${width.toFixed(0)} ${(step ? height : height + CAMERA + 26 - TOP).toFixed(0)}`} aria-hidden="true">
+        {step < 4 && ours.map(({ x, y }) => <path class="thread" d={`M${at(x, y).map((v) => v.toFixed(1)).join(' ')}V${height.toFixed(1)}`} />)}
+        {step > 0 && ours.map(({ x, y }) => <path class="thread" d={`M${at(x, y)[0].toFixed(1)} 0V${edge(at(x, y)[0]).toFixed(1)}`} />)}
+        <g transform={plane}>
+          <clipPath id={`sheet-${name}`}><path d={sheet}></path></clipPath>
+          <path class="sheet" d={sheet}></path>
+          <g clip-path={`url(#sheet-${name})`}>
+            <path class="lines" d={SHAPES.lines}></path>
+            {name === 'tracking' && <path class="ball-line" d={line(roll)} />}
+            {name === 'tracking' && robots.map(({ x, y, speed: [vx, vy] }) => <path class="white" d={line([x, y, x + vx / 2, y + vy / 2])} />)}
+            {name === 'roles' && aim && <path class="ball-line dashed" d={line([bx, by, ...aim.points.slice(2)])} />}
+            {name === 'paths' && paths.map((way) => <path class="white" d={line(way)} />)}
+            {name === 'paths' && ends.map(([x, y]) => <circle class="end" cx={x} cy={-y} r="50" />)}
+          </g>
+          {name !== 'robots' && robots.map((robot) => (
+            <g transform={place(robot)}>
+              {name !== 'cameras' && <path class="lid" d={SHAPES.lid} />}
+              <circle class={robot.blue ? 'blue' : 'yellow'} r="25" />
+              {DOTS.map(([x, y], n) => <circle class={PATTERNS[robot.id][n] === 'p' ? 'pink' : 'green'} cx={x} cy={y} r="20" />)}
+            </g>
+          ))}
+          <circle class="ball" cx={bx} cy={-by} r="62"></circle>
+        </g>
+        {name === 'robots' && robots.map((robot) => {
+          const [x, y] = at(robot.x, robot.y), up = 150 * SIZE * SCALE;
+          return (
+            <>
+              {Array.from({ length: Math.ceil(up) }, (_, k) => (
+                <path class="lid" transform={`translate(0 ${-k}) ${plane} ${place(robot)}`} d={SHAPES.lid} />
+              ))}
+              <g transform={`translate(0 ${-up.toFixed(1)}) ${plane} ${place(robot)}`}>
+                <path class="lid top" d={SHAPES.lid} />
+                <circle class={robot.blue ? 'blue' : 'yellow'} r="25" />
+                {DOTS.map(([dx, dy], n) => <circle class={PATTERNS[robot.id][n] === 'p' ? 'pink' : 'green'} cx={dx} cy={dy} r="20" />)}
+              </g>
+              {robot.blue && <path class="radio" d={[7, 13, 19].map((r) => `M${x - r * 0.75} ${y - up - 8 - r * 0.6}a${r} ${r} 0 0 1 ${r * 1.5} 0`).join('')} />}
+            </>
+          );
+        })}
+        {step > 0 && ours.map(({ x, y }) => {
+          const [tx, ty] = at(x, y);
+          return <path class="thread over" d={`M${tx.toFixed(1)} ${edge(tx).toFixed(1)}V${Math.max(edge(tx), ty - (name === 'robots' ? 72 : 14)).toFixed(1)}`} />;
+        })}
+        {name === 'cameras' && (
+          <>
+            <path class="view" d={[[LEFT, -SIDE], [LEFT, SIDE], [RIGHT, SIDE], [RIGHT, -SIDE]].map(([x, y]) => `M${middle} ${TOP - CAMERA + 14}L${at(x, y).map((v) => v.toFixed(1)).join(' ')}`).join('')} />
+            <path class="camera" d={`M${middle - 17} ${TOP - CAMERA - 22}h34v22h-34zM${middle - 9} ${TOP - CAMERA + 2}h18l5 12h-28z`} />
+          </>
+        )}
+        {name === 'roles' && ours.filter(({ kind }) => kind >= 0).map((robot) => {
+          const [x, y] = at(robot.x, robot.y);
+          if (robot.kind === ATTACKER) return <text x={x} y={y - 14} text-anchor="middle">{ROLES[robot.kind]}</text>;
+          // Beside the robot, on the side that is free.
+          const taken = robots.map((other) => at(other.x, other.y)).some(([ox, oy]) => ox > x && ox < x + 120 && Math.abs(oy - y) < 30);
+          return <text x={taken ? x - 26 : x + 26} y={y + 5} text-anchor={taken ? 'end' : 'start'}>{ROLES[robot.kind]}</text>;
+        })}
+      </svg>
+    </li>
+  ))}
+</ol>
+
+<style>
+  ol {
+    position: relative;
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+
+  li {
+    position: relative;
+    display: grid;
+    gap: 0.5rem 4rem;
+    align-items: center;
+  }
+
+  h3 {
+    margin-bottom: 0.3rem;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .view {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .camera {
+    fill: var(--text);
+  }
+
+  .sheet {
+    fill: var(--field);
+  }
+
+  .lines,
+  .white,
+  .ball-line,
+  .thread,
+  .radio {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .lines {
+    stroke: rgb(255 255 255 / 0.5);
+    stroke-width: 1.5;
+  }
+
+  .white {
+    stroke: #fff;
+    stroke-width: 2;
+  }
+
+  .ball-line {
+    stroke: var(--ball);
+    stroke-width: 2.5;
+  }
+
+  .dashed {
+    stroke-dasharray: 9 7;
+  }
+
+  .thread {
+    stroke: var(--muted);
+    stroke-width: 1;
+    stroke-dasharray: 1 5;
+  }
+
+  .thread.over {
+    stroke: var(--on-dark-muted);
+  }
+
+  .radio {
+    stroke: #fff;
+    stroke-width: 2;
+  }
+
+  .end {
+    fill: #fff;
+  }
+
+  .lid {
+    fill: var(--black);
+  }
+
+  .top {
+    fill: #22282a;
+  }
+
+  .ball {
+    fill: var(--ball);
+  }
+
+  .pink {
+    fill: var(--mark-pink);
+  }
+
+  .green {
+    fill: var(--mark-green);
+  }
+
+  .blue {
+    fill: var(--mark-blue);
+  }
+
+  .yellow {
+    fill: var(--mark-yellow);
+  }
+
+  text {
+    fill: #fff;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .again {
+    display: none;
+  }
+
+  @media (max-width: 899px) {
+    li:nth-child(n + 3) {
+      margin-top: 2.5rem;
+    }
+
+    .thread {
+      display: none;
+    }
+
+    .radio {
+      stroke-width: 1.25;
+    }
+
+    text {
+      font-size: 26px;
+    }
+  }
+
+  @media (min-width: 900px) {
+    ol {
+      padding-right: 3.5rem;
+    }
+
+    li {
+      grid-template-columns: 18rem minmax(0, 1fr);
+    }
+
+    /* From under the robots back up to the cameras. */
+    .again {
+      position: absolute;
+      top: 1.6rem;
+      right: 0;
+      bottom: 7rem;
+      display: block;
+      width: 24%;
+      border: solid var(--ball);
+      border-width: 2.5px 2.5px 2.5px 0;
+    }
+
+    .again::before {
+      content: '';
+      position: absolute;
+      top: -0.55rem;
+      left: 0;
+      border: solid transparent;
+      border-width: 0.48rem 0.8rem 0.48rem 0;
+      border-right-color: var(--ball);
+    }
+  }
+</style>
