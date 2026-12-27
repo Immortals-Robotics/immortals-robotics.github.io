@@ -38,19 +38,34 @@ const VERSIONS = [
   <LiveMatch />
 
   <section class="section on-soft" aria-labelledby="replay-title">
-    <div class="wrap split">
-      <h2 id="replay-title">Going back in a match</h2>
-      <div class="stack">
-        <p class="lead">
-          Pull the slider above to the left and the match plays on from there, exactly as it did the first time. Move
-          something and it goes differently. We work the same way with recorded matches: go back to the moment a robot did
-          something odd, change the code and let the match run on.
-        </p>
-        <p>
-          We checked this on three full recordings of real matches. The second run gave the same 6.5 million outputs as the
-          first.
-        </p>
+    <div class="wrap">
+      <div class="split">
+        <h2 id="replay-title">Going back in a match</h2>
+        <div class="stack">
+          <p class="lead">
+            Pull the slider above to the left and the match plays on from there, exactly as it did the first time. Move
+            something and it goes differently. We work the same way with recorded matches: go back to the moment a robot
+            did something odd, change the code and let the match run on.
+          </p>
+          <p>
+            We checked this on three full recordings of real matches. The second run gave the same 6.5 million outputs as
+            the first.
+          </p>
+        </div>
       </div>
+      <figure>
+        <Picture
+          src={rust}
+          alt="Our control program: the field with robots, roles and paths, next to the robot list, the settings, the log and a timeline"
+          formats={['avif', 'webp']}
+          widths={[800, 1240, 1728]}
+          sizes="(min-width: 1320px) 1240px, 100vw"
+        />
+        <figcaption class="muted">
+          The program we run and debug matches with, here on a simulated one. Point at a line on the field and it says
+          which line of code drew it.
+        </figcaption>
+      </figure>
     </div>
   </section>
 
