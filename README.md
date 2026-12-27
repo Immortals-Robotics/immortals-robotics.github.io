@@ -57,6 +57,8 @@ docs/                   brand palette
 
 `Architecture.astro` draws how tyr-rs is put together. Keep it in step with `CLAUDE.md` and `crates/tyr/src/live.rs` there. `Layers.astro` draws one moment of a match from the same program as the live match: it plays seed 8 up to tick 830 while the site is built. A new `tyr.wasm` plays another match, so look at the drawing after a rebuild too, and pick another moment if it is a dull one.
 
+The pictures in `assets/software/gui/` are `tyr-gui` of the same version on a live match: `sim run --robots 11 --loopback`, and `tyr` with `--team both` and an empty configuration file, with the window at twice the size (`WINIT_X11_SCALE_FACTOR=2`).
+
 ### Images
 
 Put images in `src/assets/`, not `public/`. Astro resizes them and serves WebP/AVIF at the sizes each page needs. Keep originals reasonable (≤ 2560 px on the long edge, JPEG for photos). Phone photos in HEIC must be converted to JPEG first; browsers can't display HEIC.
