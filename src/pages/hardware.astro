@@ -3,10 +3,7 @@ import { getCollection } from 'astro:content';
 import { Picture } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import PageHeader from '../components/PageHeader.astro';
-import FieldLines from '../components/FieldLines.astro';
 import RobotExplorer from '../components/robots/RobotExplorer.astro';
-import RobotTop from '../components/RobotTop.astro';
-import { SITE } from '../data/site';
 import lineup from '../assets/robots/lineup-row.jpg';
 
 const robots = await getCollection('robots');
@@ -16,16 +13,6 @@ const BOARDS = [
   { name: 'Motor driver', repo: 'MotorDriver' },
   { name: 'Mikona, the kicker board', repo: 'Mikona' },
 ];
-
-// A moment of play around the blue defence, in field centimetres. Everyone faces the ball.
-const BALL = [412, 462];
-const BLUE = [[22, 452], [196, 408], [196, 492], [290, 330], [396, 470], [545, 300], [560, 610], [330, 640]];
-const YELLOW = [[470, 420], [452, 540], [262, 580], [258, 268], [600, 450], [640, 250], [668, 640], [360, 385]];
-const players = [
-  ...BLUE.map(([x, y], id) => ({ id, team: 'blue' as const, x, y })),
-  ...YELLOW.map(([x, y], id) => ({ id, team: 'yellow' as const, x, y })),
-];
-const facing = (x: number, y: number) => (Math.atan2(BALL[0] - x, y - BALL[1]) * 180) / Math.PI;
 ---
 
 <Layout
@@ -88,42 +75,6 @@ const facing = (x: number, y: number) => (Math.atan2(BALL[0] - x, y - BALL[1]) *
       </ul>
     </div>
   </section>
-
-  <section id="league" class="section on-field" aria-labelledby="league-title">
-    <div class="wrap">
-      <div class="split">
-        <h2 id="league-title">How a Small Size League match works</h2>
-        <p class="lead">
-          In the <a href={SITE.league}>Small Size League</a>, two teams of up to 11 robots play with an orange golf ball. Cameras above the field send every position to both
-          teams, and each team's <a href="/software/">software</a> controls its robots.
-        </p>
-      </div>
-      <figure>
-        <FieldLines
-          viewBox="-30 205 720 490"
-          role="img"
-          aria-label="Part of a field seen from above, with robots of both teams turned towards the ball"
-        >
-          {
-            players.map(({ x, y, ...robot }) => (
-              <RobotTop {...robot} heading={facing(x, y)} x={x - 9.2} y={y - 9.2} width="18.4" height="18.4" />
-            ))
-          }
-          <circle cx={BALL[0]} cy={BALL[1]} r="2.15" fill="var(--ball)"></circle>
-        </FieldLines>
-        <figcaption class="muted">
-          Just over half the length of a 12 m by 9 m field, with robots and ball to scale.
-        </figcaption>
-      </figure>
-      <dl class="facts">
-        <div><dt>Robot diameter, at most</dt><dd class="display">18 cm</dd></div>
-        <div><dt>Robot height, at most</dt><dd class="display">15 cm</dd></div>
-        <div><dt>Ball diameter</dt><dd class="display">4.3 cm</dd></div>
-        <div><dt>Robots per team</dt><dd class="display">11</dd></div>
-      </dl>
-    </div>
-  </section>
-
 </Layout>
 
 <style>
@@ -138,7 +89,7 @@ const facing = (x: number, y: number) => (Math.atan2(BALL[0] - x, y - BALL[1]) *
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
     gap: 1.5rem 0.5rem;
-    margin-block: clamp(2rem, 4vw, 3rem);
+    margin-top: clamp(2rem, 4vw, 3rem);
   }
 
   .shots figure {
@@ -149,36 +100,6 @@ const facing = (x: number, y: number) => (Math.atan2(BALL[0] - x, y - BALL[1]) *
     width: 100%;
     aspect-ratio: 1;
     object-fit: cover;
-  }
-
-  .facts {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
-    gap: 1.5rem;
-  }
-
-  .facts div {
-    display: flex;
-    flex-direction: column-reverse;
-    justify-content: flex-end;
-  }
-
-  .facts dt {
-    color: var(--muted);
-  }
-
-  .facts dd {
-    font-size: clamp(2.1rem, 4.2vw, 3.4rem);
-    letter-spacing: var(--tight);
-    line-height: 1.2;
-  }
-
-  figure {
-    margin-block: clamp(2rem, 4vw, 3rem);
-  }
-
-  figure :global(svg) {
-    width: 100%;
   }
 
   figcaption {

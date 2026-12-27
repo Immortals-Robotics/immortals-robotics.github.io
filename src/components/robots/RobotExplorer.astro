@@ -3,6 +3,7 @@
 // near it, then loads robot-view.ts and one model (about 0.4 MB); the other model on demand.
 import { Picture } from 'astro:assets';
 import { getCollection } from 'astro:content';
+import { SITE } from '../../data/site';
 import poster from '../../assets/robots/robot-2026-poster.png';
 import model2027 from '../../assets/robots/models/2027.robot?url';
 import model2026 from '../../assets/robots/models/2026.robot?url';
@@ -71,6 +72,7 @@ const specs = await getCollection('robots');
         </dl>
       ))
     }
+    <p>The <a href={SITE.league}>Small Size League</a> allows robots up to 180 mm wide and 150 mm high.</p>
   </div>
 </robot-explorer>
 
@@ -247,6 +249,11 @@ const specs = await getCollection('robots');
 
   .specs .shown {
     visibility: visible;
+  }
+
+  .specs p {
+    margin-top: 1.5rem;
+    color: var(--on-dark-muted);
   }
 
   .specs dl div {
