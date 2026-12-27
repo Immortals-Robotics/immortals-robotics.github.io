@@ -8,30 +8,12 @@ const teeth = (from: number, to: number, y: number) => Array.from({ length: Math
 const TEAMS = ['Yellow', 'Blue'];
 
 const DETAILS = [
-  {
-    title: 'Pure step functions',
-    text: 'Vision, referee, soccer and nav are plain data and one function each. The linter bans clocks, threads and sockets in them, and a tick allocates nothing. Time is an input, and random numbers are part of the state.',
-  },
-  {
-    title: 'One pipeline, three drivers',
-    text: 'Live, the simulator and a replay differ only in where packets and time come from and where commands go. The match at the top of this page is one more driver, for the browser.',
-  },
-  {
-    title: 'Threads',
-    text: 'Perception runs for every packet, and each team at 100 Hz. Between them is one slot with the newest world, and no team ever waits for it. Paths are planned in parallel, a job per robot, and come out the same on any number of threads.',
-  },
-  {
-    title: 'The recording',
-    text: 'Packets, worlds, commands, drawings and logs go to memory-mapped files, with a snapshot of all state every 2 seconds. A replay starts at any snapshot and has to give the same bytes. If the disk is too slow we lose records, not ticks.',
-  },
-  {
-    title: 'When something breaks',
-    text: 'A panic costs one tick. The module starts afresh, the last good commands hold for up to 100 ms, and then the robots stop. The GUI is a program of its own, so the match goes on when it crashes.',
-  },
-  {
-    title: 'Changing the AI while it plays',
-    text: 'In development the AI is a library. After a build the running match goes on with the new code from the next tick, and keeps its state as long as the type of it has not changed.',
-  },
+  { title: 'Pure step functions', text: 'No clocks, sockets, threads or allocations inside. Time is an input, and random numbers are state.' },
+  { title: 'One pipeline, three drivers', text: 'They differ in where packets come from and where commands go. The match above is a fourth, for the browser.' },
+  { title: 'Threads', text: 'Teams tick at 100 Hz on the newest world, and never wait for it. Nav plans a job per robot.' },
+  { title: 'The recording', text: 'Memory-mapped, with all state every 2 seconds. A replay starts at any of those and gives the same bytes.' },
+  { title: 'When something breaks', text: 'A panic costs one tick. If it goes on, the robots stop after 100 ms.' },
+  { title: 'Changing the AI while it plays', text: 'In development builds, a running match picks up new code at the next tick.' },
 ];
 ---
 
