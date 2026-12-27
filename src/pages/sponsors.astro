@@ -8,10 +8,10 @@ import open from '../assets/sponsors/robot-open.webp';
 
 // One robot, in euros. x and y place the number on the picture, in percent.
 const ROBOT = [
-  { name: 'Machined parts and wheels', cost: 1100, x: 19, y: 83 },
-  { name: 'Motors', cost: 640, x: 50, y: 58 },
-  { name: 'Circuit boards', cost: 460, x: 44, y: 12 },
-  { name: 'Everything else', cost: 350, x: 48, y: 37 },
+  { name: 'Machined parts and wheels', cost: 1100, x: 45.5, y: 84 },
+  { name: 'Motors', cost: 640, x: 72.5, y: 68.5 },
+  { name: 'Circuit boards', cost: 460, x: 30, y: 63 },
+  { name: 'Everything else', cost: 350, x: 74.4, y: 38 },
 ];
 const most = Math.max(...ROBOT.map(({ cost }) => cost));
 
@@ -45,9 +45,9 @@ const euros = (n: number) => `€${n.toLocaleString('en')}`;
       <div class="open">
         <Picture
           src={open}
-          alt="Our 2026 robot taken apart: circuit boards on top, two blue kicker capacitors, then the motors, the wheels, the dribbler and the kicker"
+          alt="Render of our 2027 robot taken apart: the cover, the battery, the kicker with two capacitors, the front with circuit board, camera and display, the dribbler, the chassis and a wheel with its motor"
           formats={['avif', 'webp']}
-          widths={[480, 800, 1280]}
+          widths={[480, 800, 1200, 1800]}
           sizes="(min-width: 960px) 580px, 100vw"
         />
         {ROBOT.map(({ x, y }, i) => <span class="pin" style={`left:${x}%;top:${y}%`} aria-hidden="true">{i + 1}</span>)}
@@ -67,8 +67,8 @@ const euros = (n: number) => `€${n.toLocaleString('en')}`;
           }
         </ol>
         <p class="muted">
-          Our estimate of 27 December 2026 for the 2027 robot, with VAT. It could end up between €2,300 and €2,850. The
-          picture is our <a href="/hardware/">2026 robot</a>.
+          Our estimate of 27 December 2026, with VAT. It could end up between €2,300 and €2,850. The picture is a render of
+          the <a href="/hardware/#2027">2027 robot</a>, which isn't built yet.
         </p>
       </div>
     </div>
@@ -151,7 +151,6 @@ const euros = (n: number) => `€${n.toLocaleString('en')}`;
 
   .open :global(img) {
     width: 100%;
-    mask-image: linear-gradient(#000 95%, transparent); /* the shadow runs off the picture */
   }
 
   .pin {
@@ -239,6 +238,12 @@ const euros = (n: number) => `€${n.toLocaleString('en')}`;
   }
 
   @media (max-width: 640px) {
+    .open .pin {
+      width: 1.4rem;
+      height: 1.4rem;
+      font-size: 0.8125rem;
+    }
+
     .season span {
       display: block;
       font-size: 0.9375rem;

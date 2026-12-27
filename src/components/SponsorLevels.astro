@@ -140,6 +140,7 @@ const views = [[robot, 'none'], [robotSmall, 'small'], [robotLarge, 'large']] as
       {TEXT['Visit to you'].map((text) => <p>{text}</p>)}
     </li>
   </ul>
+  <p class="note">The robot is a render of our 2027 design. We haven't built it yet.</p>
 </div>
 
 <style>
@@ -261,8 +262,6 @@ const views = [[robot, 'none'], [robotSmall, 'small'], [robotLarge, 'large']] as
     width: 100%;
     height: 100%;
     object-fit: contain;
-    /* The shadow runs off the picture. */
-    mask: linear-gradient(#000 92%, transparent) intersect, linear-gradient(90deg, transparent 8%, #000 14% 86%, transparent 92%);
     transition: opacity 0.3s;
   }
 
@@ -347,6 +346,11 @@ const views = [[robot, 'none'], [robotSmall, 'small'], [robotLarge, 'large']] as
   .robot .views,
   .visit > svg {
     opacity: calc(0.3 + 0.7 * var(--visit));
+  }
+
+  .note {
+    margin-top: clamp(1.5rem, 3vw, 2.25rem);
+    color: var(--on-dark-muted);
   }
 
   @media (max-width: 759px) {
