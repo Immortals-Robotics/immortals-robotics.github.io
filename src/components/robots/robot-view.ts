@@ -164,9 +164,10 @@ precision highp float;
 in vec2 uv;
 uniform sampler2D image;
 uniform vec4 tint;
-uniform int kind; // 0 floor shade, 1 disc, 2 lettering, 3 arrow, 4 soft spot, 5 pool of light
+uniform int kind; // 0 floor shade, 1 disc, 2 lettering, 3 arrow, 4 soft spot, 5 pool of light, 6 a whole picture
 out vec4 colour;
 void main() {
+  if (kind == 6) { colour = texture(image, uv) * tint.a; return; }
   float a;
   vec2 p = uv * 2. - 1.;
   if (kind == 0) a = 1. - texture(image, uv).r;
@@ -186,6 +187,7 @@ void main() {
 type Mat = Float32Array;
 /** Rigid placement from three axes and an origin. */
 const place = (x: Vec, y: Vec, z: Vec, o: Vec): Mat => new Float32Array([...x, 0, ...y, 0, ...z, 0, ...o, 1]);
+const WHOLE = place([1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, 0]);
 const cross = (a: Vec, b: Vec): Vec => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const unit = (a: Vec): Vec => {
   const l = Math.hypot(...a);
@@ -348,7 +350,7 @@ export interface RobotView {
 const rgb = (hex: string): Vec => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as Vec;
 
 export function robotView(canvas: HTMLCanvasElement): RobotView {
-  const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true });
+  const gl = canvas.getContext('webgl2', { antialias: false, depth: false, alpha: true, premultipliedAlpha: true });
   if (!gl) throw new Error('No WebGL2');
   const solid = program(gl, VERTEX, FRAGMENT), flat = program(gl, FLAT_VERTEX, FLAT_FRAGMENT);
   const su = Object.fromEntries(['view', 'model', 'scale', 'eye', 'alpha', 'night', 'turn'].map((n) => [n, solid.u(n)]));
@@ -374,6 +376,26 @@ export function robotView(canvas: HTMLCanvasElement): RobotView {
     [0, 0, 25, marks.team], [-54.8, -35, 20, marks.g], [54.8, -35, 20, marks.p], [-35, 54.8, 20, marks.p], [35, 54.8, 20, marks.g],
   ];
 
+  // Pictures are drawn into `drawn`, 4 samples a pixel, resolved into `copied` and mixed on the canvas.
+  const drawn = gl.createFramebuffer()!, copy = gl.createFramebuffer()!, copied = gl.createTexture()!;
+  const [paint, depth] = [gl.createRenderbuffer()!, gl.createRenderbuffer()!];
+  const resize = (w: number, h: number) => {
+    [canvas.width, canvas.height] = [w, h];
+    const samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES));
+    gl.bindFramebuffer(gl.FRAMEBUFFER, drawn);
+    for (const [buffer, format, at] of [[paint, gl.RGBA8, gl.COLOR_ATTACHMENT0], [depth, gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT]] as const) {
+      gl.bindRenderbuffer(gl.RENDERBUFFER, buffer);
+      gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, format, w, h);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, buffer);
+    }
+    gl.bindTexture(gl.TEXTURE_2D, copied);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, copy);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, copied, 0);
+  };
+
   const letters = gl.createTexture()!;
   // The nine letters on the real shells, which don't use the site's font.
   const lettering = new FontFace('Robot lettering', `url(${letteringUrl})`, { weight: '500 800' });
@@ -397,10 +419,15 @@ export function robotView(canvas: HTMLCanvasElement): RobotView {
   // A change of view takes them from `from` in CHANGE seconds; `phase` runs from 0 to 1. Turning by hand comes after that.
   const now: Record<string, number> = {}, goal: Record<string, number> = {};
   let from: Record<string, number> = {}, phase = 1;
+  // What is shown: normally one picture. A change draws the old and the new one, with the same camera, and mixes them,
+  // so that every pixel goes evenly from one to the other. Fading single parts can't do that: whichever is in front,
+  // see-through or not, hides or shows the ones behind it at once.
+  type Picture = { model: Model; robot: Robot; name: ViewName; since: number; share: number; from: number; to: number };
+  let pictures: Picture[] = [];
   let model: Model | undefined, robot: Robot | undefined, name: ViewName = 'whole';
   const loaded = new Map<string, Promise<Model>>();
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  let clock = 0, last = 0, frame = 0, visible = true, touched = false;
+  let clock = 0, last = 0, frame = 0, visible = true, touched = false, framed = false;
   const angle = { wheel: [0, 0, 0, 0], roller: 0, ball: 0 };
 
   // On wide screens the text takes the left and the list of parts, which is narrower, the right,
@@ -410,6 +437,9 @@ export function robotView(canvas: HTMLCanvasElement): RobotView {
   function aim(view: View) {
     from = { ...now };
     phase = 0;
+    let next = pictures.find((p) => p.model === model && p.name === name);
+    if (!next) pictures.push((next = { model: model!, robot: robot!, name, since: clock, share: pictures.length ? 0 : 1, from: 0, to: 1 }));
+    for (const p of pictures) [p.from, p.to] = [p.share, p === next ? 1 : 0];
     // Turn the short way round.
     goal.yaw = view.yaw + 2 * Math.PI * Math.round(((now.yaw ?? view.yaw) - view.yaw) / (2 * Math.PI));
     goal.pitch = view.pitch;
@@ -417,13 +447,9 @@ export function robotView(canvas: HTMLCanvasElement): RobotView {
     goal.side = view.side ?? view.size * 1.09;
     view.look.forEach((v, i) => (goal['look' + i] = v));
     goal.out = view.out ?? 0;
-    goal.ball = name === 'dribbler' || name === 'kicker' ? 1 : 0;
     goal.night = robot?.night ? 1 : 0;
     goal.arrow = name === 'wheels' ? 1 : 0;
-    for (const g of GROUPS) {
-      goal['lift' + g] = view.lift?.[g] ?? 0;
-      goal['fade' + g] = view.fade?.[g] ?? 1;
-    }
+    for (const g of GROUPS) goal['lift' + g] = view.lift?.[g] ?? 0;
   }
 
   function wake() {
@@ -443,15 +469,17 @@ export function robotView(canvas: HTMLCanvasElement): RobotView {
     if (name === 'whole' && moving && !touched) goal.yaw += step * 0.22;
     for (const k in goal) {
       now[k] ??= goal[k];
-      if (phase < 1) now[k] = (from[k] ?? goal[k]) + (goal[k] - (from[k] ?? goal[k])) * (k.startsWith('fade') ? phase : along);
+      if (phase < 1) now[k] = (from[k] ?? goal[k]) + (goal[k] - (from[k] ?? goal[k])) * along;
       else now[k] += (goal[k] - now[k]) * ease;
       if (phase < 1 || Math.abs(goal[k] - now[k]) > 1e-3) settled = false;
       else now[k] = goal[k];
     }
+    for (const p of pictures) p.share = p.from + (p.to - p.from) * phase;
+    pictures = pictures.filter((p) => p.share > 0 || p.to);
 
     // The robot is asked to drive in a slowly turning direction; each wheel takes its share of it.
-    const drive = clock * 0.55 + Math.PI, speed = now.arrow * 330;
-    const wheels = model.units.find((u) => u.name === 'wheel')!.at!;
+    const heading = (p: Picture) => (clock - p.since) * 0.55 + Math.PI, drive = heading(pictures[pictures.length - 1]);
+    const wheels = model.units.find((u) => u.name === 'wheel')!.at!, speed = now.arrow * 330;
     if (moving) {
       wheels.forEach(([, , , ax, , az], i) => {
         const rolling = Math.cos(drive) * ax - Math.sin(drive) * az; // the share along the wheel's own rolling direction
@@ -464,16 +492,10 @@ export function robotView(canvas: HTMLCanvasElement): RobotView {
       }
     }
 
-    // Kick, let the ball roll away, bring the next one: 2.8 s.
-    const beat = name === 'kicker' && !still.matches ? (clock % 2.8) : 0;
-    const hit = beat > 1 && beat < 1.6 ? Math.min((beat - 1) / 0.05, 1) * (1 - Math.max(0, Math.min((beat - 1.12) / 0.4, 1))) : 0;
-    const away = beat > 1.045 ? beat - 1.045 : 0;
-    const roll = 420 * (1 - Math.exp(-away * 2.6));
-    const ballSeen = now.ball * (away ? Math.max(0, 1 - away / 1.1) : name === 'kicker' && beat < 0.35 ? beat / 0.35 : 1);
-
     // Camera
     const ratio = Math.min(devicePixelRatio, 2), w = Math.round(canvas.clientWidth * ratio), h = Math.round(canvas.clientHeight * ratio);
-    if (canvas.width !== w || canvas.height !== h) (canvas.width = w), (canvas.height = h);
+    if (!w || !h) return;
+    if (canvas.width !== w || canvas.height !== h || !framed) resize(w, h), (framed = true);
     const wide = w / h, aside = shift();
     const fov = 0.42, fit = Math.max(now.size, now.side / (wide * (1 - 1.9 * aside))); // the list takes its share on the right too
     const far = fit / Math.tan(fov / 2), cp = Math.cos(now.pitch);
@@ -488,16 +510,15 @@ export function robotView(canvas: HTMLCanvasElement): RobotView {
 
     gl.viewport(0, 0, w, h);
     gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.clear(gl.COLOR_BUFFER_BIT);
 
-    const sheet = (kind: number, m: Mat, tint: Vec, a: number, image?: WebGLTexture) => {
+    const sheet = (kind: number, m: Mat, tint: Vec, a: number, image?: WebGLTexture, view_ = view) => {
       if (a <= 0.004) return;
       gl.useProgram(flat.p);
       gl.bindVertexArray(quad);
-      gl.uniformMatrix4fv(fu.view, false, view);
+      gl.uniformMatrix4fv(fu.view, false, view_);
       gl.uniformMatrix4fv(fu.model, false, m);
       gl.uniform4f(fu.tint, ...tint, a);
       gl.uniform1i(fu.kind, kind);
@@ -506,83 +527,106 @@ export function robotView(canvas: HTMLCanvasElement): RobotView {
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       gl.depthMask(true);
     };
-    const floor = model.floor, lie = (x: number, z: number, r: number, turned = 0): Mat => {
-      const s = Math.sin(turned) * r, c = Math.cos(turned) * r;
-      return place([c, 0, s], [s, 0, -c], [0, 1, 0], [x, floor, z]);
-    };
-    // Floor first. In the dark it is a pool of light around the robot, a little behind it.
-    const pool = lie(-Math.sin(now.yaw) * 130, -Math.cos(now.yaw) * 130, 300);
-    sheet(5, pool, [0.1, 0.34, 0.31], 0.9 * now.night);
-    // The baked shade has z down its rows, so its quad is laid the other way up.
-    sheet(0, place([150, 0, 0], [0, 0, 150], [0, 1, 0], [0, floor, 0]), [0, 0.03, 0.03], 0.85, model.shade);
-    // Straight ahead is -z; `drive` counts from +z.
-    sheet(3, place([-26 * Math.cos(drive), 0, 26 * Math.sin(drive)], [40 * Math.sin(drive), 0, 40 * Math.cos(drive)], [0, 1, 0],
-      [142 * Math.sin(drive), floor, 142 * Math.cos(drive)]), [1, 1, 1], now.arrow);
-    const bz = model.ball[2] - roll;
-    sheet(4, lie(0, bz, 34), [0, 0.03, 0.03], 0.75 * ballSeen);
+    const picture = (p: Picture, withBall: boolean, hit: number, roll: number) => {
+      const { model, robot, name } = p;
+      const floor = model.floor, lie = (x: number, z: number, r: number, turned = 0): Mat => {
+        const s = Math.sin(turned) * r, c = Math.cos(turned) * r;
+        return place([c, 0, s], [s, 0, -c], [0, 1, 0], [x, floor, z]);
+      };
+      // Floor first. In the dark it is a pool of light around the robot, a little behind it.
+      const pool = lie(-Math.sin(now.yaw) * 130, -Math.cos(now.yaw) * 130, 300);
+      sheet(5, pool, [0.1, 0.34, 0.31], 0.9 * now.night);
+      // The baked shade has z down its rows, so its quad is laid the other way up.
+      sheet(0, place([150, 0, 0], [0, 0, 150], [0, 1, 0], [0, floor, 0]), [0, 0.03, 0.03], 0.85, model.shade);
+      // Straight ahead is -z; `drive` counts from +z.
+      const drive = heading(p);
+      sheet(3, place([-26 * Math.cos(drive), 0, 26 * Math.sin(drive)], [40 * Math.sin(drive), 0, 40 * Math.cos(drive)], [0, 1, 0],
+        [142 * Math.sin(drive), floor, 142 * Math.cos(drive)]), [1, 1, 1], name === 'wheels' ? now.arrow : 0);
+      const bz = model.ball[2] - roll;
+      if (withBall) sheet(4, lie(0, bz, 34), [0, 0.03, 0.03], 0.75);
 
-    // Parts in three layers: solid ones, the ones that stay see-through, and the ones on their way in or out. The last two
-    // are laid down in depth before colour, so that only their front shows. The cover, the boards behind it and the plate
-    // behind those must share a layer: one see-through over the other, they would look solid until just before the end.
-    const parts: { m: Mat; first: number; count: number; a: number; layer: number; vao: WebGLVertexArrayObject }[] = [];
-    for (const u of model.units) {
-      const g = (u.name === 'pinion' ? 'drive' : u.name.startsWith('gear') ? 'roller' : u.name) as Group;
-      const lift = now['lift' + g], a = now['fade' + g];
-      if (a < 0.003) continue;
-      const ghost = goal['fade' + g] > 0 && goal['fade' + g] < 1;
-      const layer = a > 0.997 ? 0 : ghost ? 1 : 2;
-      const add = (m: Mat) => parts.push({ m, first: u.first, count: u.count, a, layer, vao: model!.vao });
-      if (u.name === 'wheel') {
-        const [, , , ax0, , az0] = u.at![0];
-        u.at!.forEach(([x, y, z, ax, , az], i) => {
-          const about = Math.atan2(ax, az) - Math.atan2(ax0, az0);
-          add(times(spin([ax, 0, az], angle.wheel[i], [x + ax * now.out, y, z + az * now.out]), spin([0, 1, 0], about, [0, 0, 0])));
-        });
-      } else if (u.name === 'pinion') {
-        const [, , , ax0, , az0] = u.at![0];
-        u.at!.forEach(([x, y, z, ax, , az], i) => {
-          const about = Math.atan2(ax, az) - Math.atan2(ax0, az0);
-          add(times(spin([ax, 0, az], angle.wheel[i] * GEAR, [x, y, z]), spin([0, 1, 0], about, [0, 0, 0])));
-        });
-      } else if (u.at) {
-        const [x, y, z] = u.at[0];
-        // Neighbouring gears turn against each other; the last one sits on the roller.
-        const gears = model.units.filter((v) => v.radius), own = gears.indexOf(u), end_ = gears.length - 1;
-        const ratio = own < 0 ? 1 : ((end_ - own) % 2 ? -1 : 1) * (gears[end_].radius! / u.radius!);
-        add(spin([1, 0, 0], -angle.roller * ratio, [x, y + lift, z]));
-      } else add(place([1, 0, 0], [0, 1, 0], [0, 0, 1], [0, lift, u.name === 'plunger' ? -hit * 24 : 0]));
-    }
-    if (ballSeen > 0.01)
-      parts.push({ m: spin([1, 0, 0], angle.ball - roll / BALL, [0, model.ball[1], bz]), first: 0, count: ball.count, a: ballSeen, layer: ballSeen > 0.997 ? 0 : 2, vao: ball.vao });
-    gl.useProgram(solid.p);
-    gl.uniformMatrix4fv(su.view, false, view);
-    gl.uniform3f(su.eye, ...eye);
-    gl.uniform1f(su.night, now.night);
-    gl.uniform2f(su.turn, Math.sin(now.yaw), Math.cos(now.yaw));
-    const put = (part: (typeof parts)[number]) => {
-      gl.bindVertexArray(part.vao);
-      gl.uniformMatrix4fv(su.model, false, part.m);
-      gl.uniform1f(su.alpha, part.a);
-      gl.drawElements(gl.TRIANGLES, part.count, gl.UNSIGNED_INT, 4 * part.first);
-    };
-    parts.filter((p) => !p.layer).forEach(put);
-    gl.depthFunc(gl.LEQUAL);
-    for (const layer of [1, 2]) {
-      const clear = parts.filter((p) => p.layer === layer);
+      // Parts: solid ones first, then the see-through ones, laid down in depth before colour, so that only their front shows.
+      const parts: { m: Mat; first: number; count: number; a: number; vao: WebGLVertexArrayObject }[] = [];
+      for (const u of model.units) {
+        const g = (u.name === 'pinion' ? 'drive' : u.name.startsWith('gear') ? 'roller' : u.name) as Group;
+        const lift = now['lift' + g], a = VIEWS[name].fade?.[g] ?? 1;
+        if (!a) continue;
+        const add = (m: Mat) => parts.push({ m, first: u.first, count: u.count, a, vao: model.vao });
+        if (u.name === 'wheel') {
+          const [, , , ax0, , az0] = u.at![0];
+          u.at!.forEach(([x, y, z, ax, , az], i) => {
+            const about = Math.atan2(ax, az) - Math.atan2(ax0, az0);
+            add(times(spin([ax, 0, az], angle.wheel[i], [x + ax * now.out, y, z + az * now.out]), spin([0, 1, 0], about, [0, 0, 0])));
+          });
+        } else if (u.name === 'pinion') {
+          const [, , , ax0, , az0] = u.at![0];
+          u.at!.forEach(([x, y, z, ax, , az], i) => {
+            const about = Math.atan2(ax, az) - Math.atan2(ax0, az0);
+            add(times(spin([ax, 0, az], angle.wheel[i] * GEAR, [x, y, z]), spin([0, 1, 0], about, [0, 0, 0])));
+          });
+        } else if (u.at) {
+          const [x, y, z] = u.at[0];
+          // Neighbouring gears turn against each other; the last one sits on the roller.
+          const gears = model.units.filter((v) => v.radius), own = gears.indexOf(u), end_ = gears.length - 1;
+          const ratio = own < 0 ? 1 : ((end_ - own) % 2 ? -1 : 1) * (gears[end_].radius! / u.radius!);
+          add(spin([1, 0, 0], -angle.roller * ratio, [x, y + lift, z]));
+        } else add(place([1, 0, 0], [0, 1, 0], [0, 0, 1], [0, lift, u.name === 'plunger' ? -hit * 24 : 0]));
+      }
+      if (withBall)
+        parts.push({ m: spin([1, 0, 0], angle.ball - roll / BALL, [0, model.ball[1], bz]), first: 0, count: ball.count, a: 1, vao: ball.vao });
+      gl.useProgram(solid.p);
+      gl.uniformMatrix4fv(su.view, false, view);
+      gl.uniform3f(su.eye, ...eye);
+      gl.uniform1f(su.night, now.night);
+      gl.uniform2f(su.turn, Math.sin(now.yaw), Math.cos(now.yaw));
+      const put = (part: (typeof parts)[number]) => {
+        gl.bindVertexArray(part.vao);
+        gl.uniformMatrix4fv(su.model, false, part.m);
+        gl.uniform1f(su.alpha, part.a);
+        gl.drawElements(gl.TRIANGLES, part.count, gl.UNSIGNED_INT, 4 * part.first);
+      };
+      const clear = parts.filter((part) => part.a < 1);
+      parts.filter((part) => part.a === 1).forEach(put);
+      gl.depthFunc(gl.LEQUAL);
       gl.colorMask(false, false, false, false);
       clear.forEach(put);
       gl.colorMask(true, true, true, true);
       clear.forEach(put);
-    }
-    gl.depthFunc(gl.LESS);
+      gl.depthFunc(gl.LESS);
 
-    // Marker dots and name on the cover
-    const top = robot.dots + now.liftcover;
-    const dim = 1 - 0.38 * now.night;
-    for (const [x, z, r, c] of DOTS)
-      sheet(1, place([r, 0, 0], [0, 0, -r], [0, 1, 0], [x, top, z]), c.map((v) => v * dim) as Vec, now.fadecover);
-    if (robot.letters && robot.front)
-      sheet(2, place([-46, 0, 0], [0, 7.2, 0], [0, 0, -1], [0, robot.letters + now.liftcover, robot.front]), [0.9, 0.93, 0.93], now.fadecover, letters);
+      // Marker dots and name on the cover
+      if (VIEWS[name].fade?.cover === 0) return;
+      const top = robot.dots + now.liftcover;
+      const dim = 1 - 0.38 * now.night;
+      for (const [x, z, r, c] of DOTS)
+        sheet(1, place([r, 0, 0], [0, 0, -r], [0, 1, 0], [x, top, z]), c.map((v) => v * dim) as Vec, 1);
+      if (robot.letters && robot.front)
+        sheet(2, place([-46, 0, 0], [0, 7.2, 0], [0, 0, -1], [0, robot.letters + now.liftcover, robot.front]), [0.9, 0.93, 0.93], 1, letters);
+    };
+
+    for (const p of pictures) {
+      // Kick, let the ball roll away, bring the next one: 2.8 s. The ball comes and goes as the pictures do, mixed in.
+      const time = clock - p.since, kicks = p.name === 'kicker', beat = kicks && moving ? time % 2.8 : 0;
+      const hit = beat > 1 && beat < 1.6 ? Math.min((beat - 1) / 0.05, 1) * (1 - Math.max(0, Math.min((beat - 1.12) / 0.4, 1))) : 0;
+      const away = beat > 1.045 ? beat - 1.045 : 0, roll = 420 * (1 - Math.exp(-away * 2.6));
+      const seen = away ? Math.max(0, 1 - away / 1.1) : time > 2.8 && beat < 0.35 ? beat / 0.35 : 1;
+      const part = kicks || p.name === 'dribbler' ? seen : 0;
+      for (const [withBall, share] of [[false, p.share * (1 - part)], [true, p.share * part]] as const) {
+        if (share < 0.002) continue;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, drawn);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.enable(gl.DEPTH_TEST);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        picture(p, withBall, hit, roll);
+        gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, copy);
+        gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+        gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.disable(gl.DEPTH_TEST);
+        gl.blendFunc(gl.ONE, gl.ONE);
+        sheet(6, WHOLE, [0, 0, 0], share, copied, WHOLE);
+      }
+    }
 
     if (!settled || (moving && (name !== 'electronics') && !(name === 'whole' && touched))) wake();
   }
@@ -628,7 +672,6 @@ export function robotView(canvas: HTMLCanvasElement): RobotView {
       if (!loaded.has(next.url)) loaded.set(next.url, load(gl, next.url));
       const ready = await loaded.get(next.url)!;
       if (name !== view || !model) touched = false;
-      if (name !== view) clock = 0;
       [model, robot, name] = [ready, next, view];
       aim(VIEWS[view]);
       wake();
