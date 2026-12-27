@@ -8,7 +8,8 @@ import mark from '../assets/brand/mark.svg';
 import defaultOgImage from '../assets/robots/hero.jpg';
 import displayFont from '../assets/fonts/stack-sans-notch.woff2?url';
 import textFont from '../assets/fonts/stack-sans-text.woff2?url';
-import { NAV, SITE, SOCIALS, mailto } from '../data/site';
+import Socials from '../components/Socials.astro';
+import { NAV, SITE, mailto } from '../data/site';
 
 interface Props {
   /** Page title; omit on the home page. Rendered as "<title> · Immortals". */
@@ -111,9 +112,7 @@ const path = Astro.url.pathname;
         <nav aria-label="Footer">
           {NAV.map(({ href, label }) => <a href={href}>{label}</a>)}
         </nav>
-        <div class="footer-side">
-          {SOCIALS.map(({ href, label }) => <a href={href} rel="noopener">{label}</a>)}
-        </div>
+        <Socials />
       </div>
     </footer>
 
@@ -309,12 +308,5 @@ const path = Astro.url.pathname;
     grid-template-columns: repeat(2, auto);
     gap: 0.35rem 2.5rem;
     align-content: start;
-  }
-
-  .footer-side {
-    display: grid;
-    align-content: start;
-    gap: 0.35rem;
-    justify-items: start;
   }
 </style>
