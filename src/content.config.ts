@@ -80,7 +80,7 @@ const publications = defineCollection({
   schema: z.object({
     position: z.number(), // set by list()
     title: z.string(),
-    year: z.number().int().optional(),
+    year: z.number().int(),
     kind: z.enum(['tdp', 'etdp', 'paper', 'thesis', 'talk', 'other']),
     authors: z.array(z.string()).default([]),
     venue: z.string().optional(),
