@@ -15,7 +15,7 @@ const podiums = (await getCollection('achievements', ({ data }) => data.highligh
   (a, b) => b.data.year - a.data.year || a.data.position - b.data.position,
 );
 
-// Rendered from the 3D models on the Robots page, which is where these link to.
+// Rendered from the 3D models on the Hardware page, which is where these link to.
 const robots = [
   { year: 2011, text: 'Played for years', src: robot2011, alt: 'Our 2011 robot in its black cover' },
   { year: 2026, text: 'Our newest', src: robot2026, alt: 'Our 2026 robot opened up, with its electronics lifted out' },
@@ -41,7 +41,7 @@ const robots = [
         2008.
       </p>
       <p class="actions">
-        <a class="btn" href="/robots/">See the robots</a>
+        <a class="btn" href="/hardware/">See the robots</a>
         <a class="btn btn-line" href="/contact/">Join or sponsor</a>
       </p>
     </div>
@@ -69,14 +69,14 @@ const robots = [
 
   <section class="robots on-field" aria-labelledby="robots-title">
     <div class="wrap title">
-      <h2 id="robots-title">Our robots</h2>
-      <a class="btn btn-line" href="/robots/" aria-label="Details about our robots">Details</a>
+      <h2 id="robots-title">Our hardware</h2>
+      <a class="btn btn-line" href="/hardware/" aria-label="Details about our hardware">Details</a>
     </div>
     <ul role="list">
       {
         robots.map(({ year, text, src, alt }) => (
           <li class={`robot-${year}`}>
-            <a href={`/robots/#${year}`}>
+            <a href={`/hardware/#${year}`}>
               <Picture src={src} alt={alt} formats={['avif', 'webp']} widths={[480, 800, 1280]} sizes="(min-width: 760px) 34vw, 100vw" />
               <strong class="display">{year}</strong>
               <span>{text}</span>
@@ -315,7 +315,7 @@ const robots = [
     margin-top: 0.35rem;
   }
 
-  /* As dark as on the Robots page: it isn't finished. */
+  /* As dark as on the Hardware page: it isn't finished. */
   .robot-2027 {
     background: #08110f;
   }

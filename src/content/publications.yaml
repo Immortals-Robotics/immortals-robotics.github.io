@@ -1,5 +1,5 @@
-# Papers, Team Description Papers (TDPs), theses, talks, open hardware and software, listed on the Robots page.
-# Schema: src/content.config.ts (publications). kind: tdp | etdp | paper | thesis | talk | software | hardware | other
+# Team Description Papers (TDPs), other papers, theses and talks, listed on the Publications page.
+# Schema: src/content.config.ts (publications). kind: tdp | etdp | paper | thesis | talk | other
 # TODO(content pass): the 2009 paper is missing.
 
 - id: etdp-2024
@@ -85,6 +85,7 @@
   kind: etdp
   authors: [M. Niknezhad, A. Salehi, A. GhaziMirSaeed, E. Kamali, M. Fazeli, Y. Piran, M. Talaeezadeh, S. Mohseni Salehi Monfared]
   url: https://download.tigers-mannheim.de/tdps/soccer_smallsize__2011__Immortals__0.pdf
+  award: 1st place at RoboCup 2011
 
 - id: tdp-2011
   title: Team Description Paper
@@ -99,23 +100,3 @@
   kind: tdp
   authors: [M. Niknezhad, A. Salehi, A. GhaziMirSaeed, E. Kamali, M. Fazeli]
   url: https://download.tigers-mannheim.de/tdps/soccer_smallsize__2010__Immortals__0.pdf
-
-- id: main-board
-  title: Main board
-  kind: hardware
-  url: https://github.com/Immortals-Robotics/MainBoard
-
-- id: motor-driver
-  title: Motor driver
-  kind: hardware
-  url: https://github.com/Immortals-Robotics/MotorDriver
-
-- id: mikona
-  title: Mikona, the kicker board
-  kind: hardware
-  url: https://github.com/Immortals-Robotics/Mikona
-
-- id: immortals-github
-  title: All our repositories
-  kind: software
-  url: https://github.com/immortals-robotics

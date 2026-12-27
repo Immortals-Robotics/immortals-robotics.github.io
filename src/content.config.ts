@@ -64,7 +64,7 @@ const team = defineCollection({
 });
 
 const robots = defineCollection({
-  // One Markdown file per robot generation, compared side by side on the Robots page.
+  // One Markdown file per robot generation, compared side by side on the Hardware page.
   loader: glob({ pattern: '**/*.md', base: './src/content/robots' }),
   schema: ({ image }) =>
     z.object({
@@ -81,9 +81,10 @@ const publications = defineCollection({
     position: z.number(), // set by list()
     title: z.string(),
     year: z.number().int().optional(),
-    kind: z.enum(['tdp', 'etdp', 'paper', 'thesis', 'talk', 'software', 'hardware', 'other']),
+    kind: z.enum(['tdp', 'etdp', 'paper', 'thesis', 'talk', 'other']),
     authors: z.array(z.string()).default([]),
     venue: z.string().optional(),
+    award: z.string().optional(),
     url: z.url().optional(),
   }),
 });

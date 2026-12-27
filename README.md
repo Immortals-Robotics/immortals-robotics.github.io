@@ -26,7 +26,7 @@ src/
     robots/*.md         one robot generation per file, compared in a table
     achievements.yaml   competition results, with photos and notes
     team.yaml           team members
-    publications.yaml   papers, open hardware and software
+    publications.yaml   papers
   content.config.ts     schemas for the above (build fails on invalid content)
   assets/               images, referenced from content files by relative path
   data/site.ts          site name, nav, social links, contact email
@@ -43,11 +43,11 @@ docs/                   brand palette
 
 **Competition**: add an entry to `achievements.yaml`. A `note` holds a sentence or two about the event. For photos, put the files in `src/assets/gallery/<event>/` and list them under `photos` with an `alt` text (and optional `caption`). The first photo is also shown on the home page. Use kebab-case file names, no spaces.
 
-**Team member, publication**: add an entry to the corresponding YAML file; the comment at the top of each file shows the fields. Publications are listed on the Robots page.
+**Team member, publication**: add an entry to the corresponding YAML file; the comment at the top of each file shows the fields. Publications are listed on the Publications page; link code and board designs from the Software and Hardware pages.
 
 ### 3D robots
 
-`components/robots/` draws the robots on the Robots page with plain WebGL2, no libraries. The models in `assets/robots/models/` are simplified drawings exported from our CAD: motors, screws, gears and electronic components are stand-ins, not their makers' models. Part texts are in `RobotExplorer.astro`; camera angles and what fades out per part are the `VIEWS` table in `robot-view.ts`.
+`components/robots/` draws the robots on the Hardware page with plain WebGL2, no libraries. The models in `assets/robots/models/` are simplified drawings exported from our CAD: motors, screws, gears and electronic components are stand-ins, not their makers' models. Part texts are in `RobotExplorer.astro`; camera angles and what fades out per part are the `VIEWS` table in `robot-view.ts`.
 
 ### The game on the Software page
 

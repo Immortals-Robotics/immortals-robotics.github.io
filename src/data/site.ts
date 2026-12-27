@@ -6,13 +6,14 @@ export const SITE = {
   tagline: 'RoboCup Small Size League team since 2008',
   description:
     'Immortals is a RoboCup Small Size League (SSL) robot soccer team, founded in 2008 and competing internationally since RoboCup 2009.',
-  email: 'immortals.robotics@gmail.com',
+  email: 'team@immortals.dev',
 };
 
 export const NAV: { href: string; label: string }[] = [
-  { href: '/robots/', label: 'Robots' },
+  { href: '/hardware/', label: 'Hardware' },
   { href: '/software/', label: 'Software' },
   { href: '/results/', label: 'Results' },
+  { href: '/publications/', label: 'Publications' },
   { href: '/team/', label: 'Team' },
   { href: '/contact/', label: 'Contact' },
 ];
