@@ -129,7 +129,7 @@ const ROBOTS = [
     position: relative;
     overflow: clip;
     scroll-margin-top: calc(-1 * 1.5rem); /* right below the header */
-    transition: background-color 0.5s;
+    transition: background-color 0.6s ease-in-out; /* as long as CHANGE in robot-view.ts */
   }
 
   .is-night {
@@ -232,7 +232,7 @@ const ROBOTS = [
       height: clamp(34rem, 82vh, 50rem);
     }
 
-    /* The robot stands to the right of the text (`aside` in robot-view.ts); what reaches behind the text or the buttons fades out. */
+    /* The robot stands to the right of the text (`shift` in robot-view.ts); what reaches behind the text or the buttons fades out. */
     .stage canvas {
       height: calc(100% - 4rem);
       mask: linear-gradient(90deg, transparent 20%, #000 40%) intersect, linear-gradient(0deg, transparent, #000 4rem);
@@ -257,7 +257,7 @@ const ROBOTS = [
       pointer-events: auto;
     }
 
-    /* Below the robot: its middle is at 62% of the width, see `aside`. */
+    /* Below the robot: its middle is at 62% of the width, see `shift`. */
     .parts {
       position: absolute;
       bottom: 1.75rem;

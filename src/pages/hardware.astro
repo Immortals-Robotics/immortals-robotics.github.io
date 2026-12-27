@@ -6,6 +6,7 @@ import PageHeader from '../components/PageHeader.astro';
 import FieldLines from '../components/FieldLines.astro';
 import RobotExplorer from '../components/robots/RobotExplorer.astro';
 import RobotTop from '../components/RobotTop.astro';
+import { SITE } from '../data/site';
 import lineup from '../assets/robots/lineup-row.jpg';
 
 const robots = (await getCollection('robots')).sort((a, b) => b.data.year - a.data.year);
@@ -75,10 +76,10 @@ const facing = (x: number, y: number) => (Math.atan2(BALL[0] - x, y - BALL[1]) *
           }
         </tbody>
       </table>
-      <figure>
-        <div class="shots">
-          {
-            robots.flatMap(({ data }) => data.images).map(({ src, alt }) => (
+      <div class="shots">
+        {
+          robots.flatMap(({ data }) => data.images).map(({ src, alt, caption }) => (
+            <figure>
               <Picture
                 src={src}
                 alt={alt}
@@ -86,11 +87,11 @@ const facing = (x: number, y: number) => (Math.atan2(BALL[0] - x, y - BALL[1]) *
                 widths={[360, 560, 800].filter((w) => w <= src.width)}
                 sizes="(min-width: 760px) 420px, 100vw"
               />
-            ))
-          }
-        </div>
-        <figcaption class="muted">The 2011 robots.</figcaption>
-      </figure>
+              <figcaption class="muted">{caption}</figcaption>
+            </figure>
+          ))
+        }
+      </div>
     </div>
   </section>
 
@@ -117,7 +118,7 @@ const facing = (x: number, y: number) => (Math.atan2(BALL[0] - x, y - BALL[1]) *
       <div class="split">
         <h2 id="league-title">How a Small Size League match works</h2>
         <p class="lead">
-          Two teams of up to 11 robots play with an orange golf ball. Cameras above the field send every position to both
+          In the <a href={SITE.league}>Small Size League</a>, two teams of up to 11 robots play with an orange golf ball. Cameras above the field send every position to both
           teams, and each team's <a href="/software/">software</a> controls its robots.
         </p>
       </div>
@@ -160,12 +161,16 @@ const facing = (x: number, y: number) => (Math.atan2(BALL[0] - x, y - BALL[1]) *
   .shots {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-    gap: 0.5rem;
+    gap: 1.5rem 0.5rem;
+    margin-block: clamp(2rem, 4vw, 3rem);
+  }
+
+  .shots figure {
+    margin: 0;
   }
 
   .shots :global(img) {
     width: 100%;
-    height: 100%;
     aspect-ratio: 1;
     object-fit: cover;
   }

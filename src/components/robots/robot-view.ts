@@ -16,6 +16,7 @@ type Group = (typeof GROUPS)[number];
 const UNIT = 1 / 32; // mm per position step, as in the model files
 const GEAR = 49 / 12; // motor turns per wheel turn
 const BALL = 21.5;
+const CHANGE = 0.6; // seconds from one view to the next, like the page's background
 
 // Same order as `colours` in the model header: linear-light rgb and how metallic.
 const PALETTE = [
@@ -393,14 +394,21 @@ export function robotView(canvas: HTMLCanvasElement): RobotView {
   });
 
   // Everything that eases is one number in `now`, moving towards `goal`.
+  // A change of view takes them from `from` in CHANGE seconds; `phase` runs from 0 to 1. Turning by hand comes after that.
   const now: Record<string, number> = {}, goal: Record<string, number> = {};
+  let from: Record<string, number> = {}, phase = 1;
   let model: Model | undefined, robot: Robot | undefined, name: ViewName = 'whole';
   const loaded = new Map<string, Promise<Model>>();
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   let clock = 0, last = 0, frame = 0, visible = true, touched = false;
   const angle = { wheel: [0, 0, 0, 0], roller: 0, ball: 0 };
 
+  // On wide screens the text takes the left, so the picture's middle moves right by this share of half the width.
+  const shift = () => (canvas.clientWidth >= 860 ? 0.24 : 0);
+
   function aim(view: View) {
+    from = { ...now };
+    phase = 0;
     // Turn the short way round.
     goal.yaw = view.yaw + 2 * Math.PI * Math.round(((now.yaw ?? view.yaw) - view.yaw) / (2 * Math.PI));
     goal.pitch = view.pitch;
@@ -429,12 +437,14 @@ export function robotView(canvas: HTMLCanvasElement): RobotView {
     const moving = !still.matches;
     if (moving) clock += step;
     let settled = true;
-    const ease = still.matches ? 1 : 1 - Math.exp(-step * 6);
+    phase = still.matches ? 1 : Math.min(1, phase + step / CHANGE);
+    const ease = still.matches ? 1 : 1 - Math.exp(-step * 6), along = phase * phase * (3 - 2 * phase);
     if (name === 'whole' && moving && !touched) goal.yaw += step * 0.22;
     for (const k in goal) {
       now[k] ??= goal[k];
-      now[k] += (goal[k] - now[k]) * ease;
-      if (Math.abs(goal[k] - now[k]) > 1e-3) settled = false;
+      if (phase < 1) now[k] = (from[k] ?? goal[k]) + (goal[k] - (from[k] ?? goal[k])) * along;
+      else now[k] += (goal[k] - now[k]) * ease;
+      if (phase < 1 || Math.abs(goal[k] - now[k]) > 1e-3) settled = false;
       else now[k] = goal[k];
     }
 
@@ -463,8 +473,7 @@ export function robotView(canvas: HTMLCanvasElement): RobotView {
     // Camera
     const ratio = Math.min(devicePixelRatio, 2), w = Math.round(canvas.clientWidth * ratio), h = Math.round(canvas.clientHeight * ratio);
     if (canvas.width !== w || canvas.height !== h) (canvas.width = w), (canvas.height = h);
-    // On wide screens the text takes the left, so the picture's middle moves right by `aside` of half the width.
-    const wide = w / h, aside = canvas.clientWidth >= 860 ? 0.24 : 0;
+    const wide = w / h, aside = shift();
     const fov = 0.42, fit = Math.max(now.size, now.side / (wide * (1 - aside)));
     const far = fit / Math.tan(fov / 2), cp = Math.cos(now.pitch);
     const back: Vec = [Math.sin(now.yaw) * cp, Math.sin(now.pitch), Math.cos(now.yaw) * cp];
@@ -511,13 +520,16 @@ export function robotView(canvas: HTMLCanvasElement): RobotView {
     const bz = model.ball[2] - roll;
     sheet(4, lie(0, bz, 34), [0, 0.03, 0.03], 0.75 * ballSeen);
 
-    // Parts: solid ones first, then see-through ones, each laid down in depth before colour so that only its front shows.
-    const parts: { m: Mat; first: number; count: number; a: number; vao: WebGLVertexArrayObject }[] = [];
+    // Parts: solid ones first, then the ones that stay see-through, together, then group by group from the inside out the
+    // ones on their way in or out. Each of these layers is laid down in depth before colour, so that only its front shows.
+    const parts: { m: Mat; first: number; count: number; a: number; layer: number; vao: WebGLVertexArrayObject }[] = [];
     for (const u of model.units) {
       const g = (u.name === 'pinion' ? 'drive' : u.name.startsWith('gear') ? 'roller' : u.name) as Group;
       const lift = now['lift' + g], a = now['fade' + g];
-      if (a < 0.01) continue;
-      const add = (m: Mat) => parts.push({ m, first: u.first, count: u.count, a, vao: model!.vao });
+      if (a < 0.003) continue;
+      const ghost = goal['fade' + g] > 0 && goal['fade' + g] < 1;
+      const layer = a > 0.997 ? 0 : ghost ? 1 : 2 + GROUPS.length - GROUPS.indexOf(g);
+      const add = (m: Mat) => parts.push({ m, first: u.first, count: u.count, a, layer, vao: model!.vao });
       if (u.name === 'wheel') {
         const [, , , ax0, , az0] = u.at![0];
         u.at!.forEach(([x, y, z, ax, , az], i) => {
@@ -539,7 +551,7 @@ export function robotView(canvas: HTMLCanvasElement): RobotView {
       } else add(place([1, 0, 0], [0, 1, 0], [0, 0, 1], [0, lift, u.name === 'plunger' ? -hit * 24 : 0]));
     }
     if (ballSeen > 0.01)
-      parts.push({ m: spin([1, 0, 0], angle.ball - roll / BALL, [0, model.ball[1], bz]), first: 0, count: ball.count, a: ballSeen, vao: ball.vao });
+      parts.push({ m: spin([1, 0, 0], angle.ball - roll / BALL, [0, model.ball[1], bz]), first: 0, count: ball.count, a: ballSeen, layer: ballSeen > 0.997 ? 0 : 2, vao: ball.vao });
     gl.useProgram(solid.p);
     gl.uniformMatrix4fv(su.view, false, view);
     gl.uniform3f(su.eye, ...eye);
@@ -551,13 +563,15 @@ export function robotView(canvas: HTMLCanvasElement): RobotView {
       gl.uniform1f(su.alpha, part.a);
       gl.drawElements(gl.TRIANGLES, part.count, gl.UNSIGNED_INT, 4 * part.first);
     };
-    const opaque = parts.filter((p) => p.a > 0.995), clear = parts.filter((p) => p.a <= 0.995);
-    opaque.forEach(put);
+    parts.filter((p) => !p.layer).forEach(put);
     gl.depthFunc(gl.LEQUAL);
-    gl.colorMask(false, false, false, false);
-    clear.forEach(put);
-    gl.colorMask(true, true, true, true);
-    clear.forEach(put);
+    for (let layer = 1; layer <= 2 + GROUPS.length; layer++) {
+      const clear = parts.filter((p) => p.layer === layer);
+      gl.colorMask(false, false, false, false);
+      clear.forEach(put);
+      gl.colorMask(true, true, true, true);
+      clear.forEach(put);
+    }
     gl.depthFunc(gl.LESS);
 
     // Marker dots and name on the cover
@@ -580,10 +594,17 @@ export function robotView(canvas: HTMLCanvasElement): RobotView {
   canvas.addEventListener('pointermove', (e) => {
     if (!canvas.hasPointerCapture(e.pointerId)) return;
     goal.yaw -= (e.clientX - px) * 0.008;
-    if (e.pointerType === 'mouse') goal.pitch = Math.max(0.03, Math.min(1.5, goal.pitch + (e.clientY - py) * 0.006));
+    goal.pitch = Math.max(0.03, Math.min(1.5, goal.pitch + (e.clientY - py) * 0.006));
     [px, py] = [e.clientX, e.clientY];
     wake();
   });
+  // A finger on the robot turns it both ways; beside it, and on phones, where the robot fills the width, swiping up or
+  // down still scrolls the page.
+  canvas.addEventListener('touchstart', (e) => {
+    const box = canvas.getBoundingClientRect(), t = e.touches[0];
+    const x = t.clientX - box.left - (box.width / 2) * (1 + shift()), y = t.clientY - box.top - box.height / 2;
+    if (box.width >= 700 && e.touches.length === 1 && Math.hypot(x, y) < box.height * 0.45) e.preventDefault();
+  }, { passive: false });
   canvas.addEventListener('keydown', (e) => {
     const [yaw, pitch] = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key] ?? [0, 0];
     if (!yaw && !pitch) return;
