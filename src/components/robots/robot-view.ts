@@ -403,8 +403,9 @@ export function robotView(canvas: HTMLCanvasElement): RobotView {
   let clock = 0, last = 0, frame = 0, visible = true, touched = false;
   const angle = { wheel: [0, 0, 0, 0], roller: 0, ball: 0 };
 
-  // On wide screens the text takes the left, so the picture's middle moves right by this share of half the width.
-  const shift = () => (canvas.clientWidth >= 860 ? 0.24 : 0);
+  // On wide screens the text takes the left and the list of parts, which is narrower, the right,
+  // so the picture's middle moves right by this share of half the width.
+  const shift = () => (canvas.clientWidth >= 980 ? 0.16 : 0);
 
   function aim(view: View) {
     from = { ...now };
@@ -442,7 +443,7 @@ export function robotView(canvas: HTMLCanvasElement): RobotView {
     if (name === 'whole' && moving && !touched) goal.yaw += step * 0.22;
     for (const k in goal) {
       now[k] ??= goal[k];
-      if (phase < 1) now[k] = (from[k] ?? goal[k]) + (goal[k] - (from[k] ?? goal[k])) * along;
+      if (phase < 1) now[k] = (from[k] ?? goal[k]) + (goal[k] - (from[k] ?? goal[k])) * (k.startsWith('fade') ? phase : along);
       else now[k] += (goal[k] - now[k]) * ease;
       if (phase < 1 || Math.abs(goal[k] - now[k]) > 1e-3) settled = false;
       else now[k] = goal[k];
@@ -474,7 +475,7 @@ export function robotView(canvas: HTMLCanvasElement): RobotView {
     const ratio = Math.min(devicePixelRatio, 2), w = Math.round(canvas.clientWidth * ratio), h = Math.round(canvas.clientHeight * ratio);
     if (canvas.width !== w || canvas.height !== h) (canvas.width = w), (canvas.height = h);
     const wide = w / h, aside = shift();
-    const fov = 0.42, fit = Math.max(now.size, now.side / (wide * (1 - aside)));
+    const fov = 0.42, fit = Math.max(now.size, now.side / (wide * (1 - 1.9 * aside))); // the list takes its share on the right too
     const far = fit / Math.tan(fov / 2), cp = Math.cos(now.pitch);
     const back: Vec = [Math.sin(now.yaw) * cp, Math.sin(now.pitch), Math.cos(now.yaw) * cp];
     const look: Vec = [now.look0, now.look1, now.look2];
@@ -520,15 +521,16 @@ export function robotView(canvas: HTMLCanvasElement): RobotView {
     const bz = model.ball[2] - roll;
     sheet(4, lie(0, bz, 34), [0, 0.03, 0.03], 0.75 * ballSeen);
 
-    // Parts: solid ones first, then the ones that stay see-through, together, then group by group from the inside out the
-    // ones on their way in or out. Each of these layers is laid down in depth before colour, so that only its front shows.
+    // Parts in three layers: solid ones, the ones that stay see-through, and the ones on their way in or out. The last two
+    // are laid down in depth before colour, so that only their front shows. The cover, the boards behind it and the plate
+    // behind those must share a layer: one see-through over the other, they would look solid until just before the end.
     const parts: { m: Mat; first: number; count: number; a: number; layer: number; vao: WebGLVertexArrayObject }[] = [];
     for (const u of model.units) {
       const g = (u.name === 'pinion' ? 'drive' : u.name.startsWith('gear') ? 'roller' : u.name) as Group;
       const lift = now['lift' + g], a = now['fade' + g];
       if (a < 0.003) continue;
       const ghost = goal['fade' + g] > 0 && goal['fade' + g] < 1;
-      const layer = a > 0.997 ? 0 : ghost ? 1 : 2 + GROUPS.length - GROUPS.indexOf(g);
+      const layer = a > 0.997 ? 0 : ghost ? 1 : 2;
       const add = (m: Mat) => parts.push({ m, first: u.first, count: u.count, a, layer, vao: model!.vao });
       if (u.name === 'wheel') {
         const [, , , ax0, , az0] = u.at![0];
@@ -565,7 +567,7 @@ export function robotView(canvas: HTMLCanvasElement): RobotView {
     };
     parts.filter((p) => !p.layer).forEach(put);
     gl.depthFunc(gl.LEQUAL);
-    for (let layer = 1; layer <= 2 + GROUPS.length; layer++) {
+    for (const layer of [1, 2]) {
       const clear = parts.filter((p) => p.layer === layer);
       gl.colorMask(false, false, false, false);
       clear.forEach(put);
