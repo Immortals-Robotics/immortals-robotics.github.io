@@ -1,5 +1,5 @@
-# Papers, Team Description Papers (TDPs), theses, talks, open hardware and software, listed on the Robots page.
-# Schema: src/content.config.ts (publications). kind: tdp | etdp | paper | thesis | talk | software | hardware | other
+# Team Description Papers (TDPs), other papers, theses and talks, listed on the Publications page.
+# Schema: src/content.config.ts (publications). kind: tdp | etdp | paper | thesis | talk | other
 # TODO(content pass): the 2009 paper is missing.
 
 - id: etdp-2024
@@ -58,6 +58,14 @@
   authors: [M. Niknezhad, A. Salehi, A. GhaziMirSaeed, S. Salehi, M. Fazeli, M. Tabasi, M. Talaeezadeh]
   url: https://ssl.robocup.org/wp-content/uploads/2019/01/2014_TDP_Immortals.pdf
 
+- id: safe-navigation-2013
+  title: A method for real-time safe navigation in noisy environments
+  year: 2013
+  kind: paper
+  authors: [S. A. Salehi Neyshabouri, M. R. Niknezhad, E. Kamali, S. S. Mohseni Salehi Monfared]
+  venue: 18th International Conference on Methods and Models in Automation and Robotics (MMAR)
+  url: https://doi.org/10.1109/mmar.2013.6669928
+
 - id: etdp-2013
   title: Extended Team Description Paper
   year: 2013
@@ -85,6 +93,7 @@
   kind: etdp
   authors: [M. Niknezhad, A. Salehi, A. GhaziMirSaeed, E. Kamali, M. Fazeli, Y. Piran, M. Talaeezadeh, S. Mohseni Salehi Monfared]
   url: https://download.tigers-mannheim.de/tdps/soccer_smallsize__2011__Immortals__0.pdf
+  award: 1st place at RoboCup 2011
 
 - id: tdp-2011
   title: Team Description Paper
@@ -93,29 +102,17 @@
   authors: [M. Niknezhad, A. Salehi, A. GhaziMirSaeed, E. Kamali, M. Fazeli, Y. Piran, M. Talaeezadeh]
   url: https://download.tigers-mannheim.de/tdps/soccer_smallsize__2011__Immortals__1.pdf
 
+- id: gpu-2010
+  title: 'A Novel Approach to Real-Time Processing: Implementing Complex Calculations on GPU'
+  year: 2010
+  kind: paper
+  authors: [S. A. Salehi Neyshabouri, M. R. Niknezhad, E. Kamali]
+  venue: RoboCup IranOpen Symposium
+  url: https://lordhippo.com/wp-content/uploads/2012/11/rios10_submission_24.pdf
+
 - id: tdp-2010
   title: Team Description Paper
   year: 2010
   kind: tdp
   authors: [M. Niknezhad, A. Salehi, A. GhaziMirSaeed, E. Kamali, M. Fazeli]
   url: https://download.tigers-mannheim.de/tdps/soccer_smallsize__2010__Immortals__0.pdf
-
-- id: main-board
-  title: Main board
-  kind: hardware
-  url: https://github.com/Immortals-Robotics/MainBoard
-
-- id: motor-driver
-  title: Motor driver
-  kind: hardware
-  url: https://github.com/Immortals-Robotics/MotorDriver
-
-- id: mikona
-  title: Mikona, the kicker board
-  kind: hardware
-  url: https://github.com/Immortals-Robotics/Mikona
-
-- id: immortals-github
-  title: All our repositories
-  kind: software
-  url: https://github.com/immortals-robotics
