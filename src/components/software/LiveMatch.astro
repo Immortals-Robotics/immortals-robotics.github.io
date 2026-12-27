@@ -1,0 +1,413 @@
+---
+// A match that runs in the page: our simulator, and our software playing both teams, compiled from Rust.
+// Visitors can move the ball and the robots and go back in time. Loads when the page is scrolled near it.
+import programUrl from '../../assets/software/tyr.wasm?url';
+
+/** The version of tyr-rs in tyr.wasm. */
+const REVISION = '654aab6';
+
+const LAYERS = {
+  paths: {
+    label: 'Paths',
+    text: 'Each blue robot gets the fastest path we can find to where it should be, around the other robots and the areas it may not enter. The paths are planned again 100 times a second. Drag a robot into the way of another one.',
+  },
+  roles: {
+    label: 'Roles',
+    text: 'Every robot gets a job, such as goalie, defender or marking one opponent. We compare what each job would cost each robot, mostly the time to get there, and pick the cheapest combination. Take a robot off the field and the others share out its job.',
+  },
+  zones: {
+    label: 'Zones',
+    text: 'The field is split into 24 zones, scored by how good a shot from there would be. Orange is good for blue and dark is dangerous. Robots with nothing more urgent to do go and stand in the best ones. Move the ball and the scores follow.',
+  },
+  tracking: {
+    label: 'Tracking',
+    text: 'The circle is a closer look at the ball. The crosses are what two cameras report, a little wrong and always a little late. The ring is where our software thinks the ball is now, and the orange line is where it will go.',
+  },
+  code: {
+    label: 'Code',
+    text: 'These are the drawings our software makes for us while it plays. Each comes from a line of code. Point at one to see which.',
+  },
+};
+const [first] = Object.values(LAYERS);
+---
+
+<live-match class="on-field" data-src={programUrl} data-code={`https://github.com/Immortals-Robotics/tyr-rs/blob/${REVISION}/`}>
+  <canvas role="img" aria-label="A simulated match seen from above, with our software playing both teams. The ball and the robots can be dragged."></canvas>
+  <div class="wrap">
+    <div class="player">
+      <button class="play" type="button" aria-label="Play">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+          <path class="to-play" d="M6 3.5v17L20.5 12Z"></path>
+          <path class="to-pause" d="M5 4h5v16H5ZM14 4h5v16h-5Z"></path>
+        </svg>
+      </button>
+      <input type="range" min="0" max="1" step="1" value="1" aria-label="Moment in the last 20 seconds" />
+      <button class="slow" type="button" aria-pressed="false">Slow</button>
+      <button class="new" type="button">New match</button>
+    </div>
+    <p class="state"><span class="score">Yellow 0 : 0 Blue</span><span class="now" aria-live="polite">Loading the match</span></p>
+    <div class="layers" role="group" aria-label="What to show">
+      {
+        Object.entries(LAYERS).map(([key, { label, text }], i) => (
+          <button type="button" data-layer={key} data-text={text} aria-pressed={i ? 'false' : 'true'}>
+            {label}
+          </button>
+        ))
+      }
+    </div>
+    <div class="text">
+      <p class="lead"><span>{first.text}</span> <a class="line" hidden></a></p>
+      <p class="muted">
+        This runs in your browser: <a href="https://github.com/Immortals-Robotics/tyr-rs">tyr-rs</a>, our newest software,
+        playing both teams in our own simulator. Drag the ball or a robot. Let go while moving to throw the ball, and drop a
+        robot outside the lines to take it off.
+      </p>
+    </div>
+  </div>
+</live-match>
+
+<script>
+  import { draw, enlarged, fit, pick, type Layer, type View } from './draw';
+  import { Match, ROBOTS, STRIDE, TICK, robotAt, type Draw } from './match';
+
+  const PHASES = ['Playing', 'Stop', 'Kickoff for yellow', 'Kickoff for blue', 'Free kick for yellow', 'Free kick for blue'];
+  /** The robots take 3 s to line up for the first kickoff. */
+  const LINE_UP = 300;
+  /** So that a tab that falls behind goes slower, not ever further behind. */
+  const MOST_TICKS = 12;
+
+  type Held = { robot: number; x: number; y: number; vx: number; vy: number; at: number };
+
+  class LiveMatch extends HTMLElement {
+    connectedCallback() {
+      const $ = <T extends HTMLElement>(selector: string) => this.querySelector<T>(selector)!;
+      const canvas = $<HTMLCanvasElement>('canvas'), slider = $<HTMLInputElement>('input'), link = $<HTMLAnchorElement>('.line');
+      const layers = [...this.querySelectorAll<HTMLButtonElement>('[data-layer]')];
+      let match: Match | undefined, layer = layers[0].dataset.layer as Layer;
+      let time = 0, before = 0, request = 0, seed = 1, visible = false, sliding = false, slow = false;
+      let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let view: View = { scale: 1, cx: 0, cy: 0 }, follow = { x: 0, y: 0 };
+      let held: Held | undefined, picked: Draw | undefined;
+
+      const show = () => {
+        if (!match) return;
+        const at = Math.max(match.first, Math.min(time, match.last));
+        const tick = Math.floor(at / STRIDE) * STRIDE;
+        const get = (t: number) => match!.frame(t) ?? match!.before.get(t);
+        const frame = get(tick);
+        if (!frame) return;
+        if (!held) {
+          const k = playing ? 0.04 : 1;
+          follow.x += (frame.ball[0] - follow.x) * k;
+          follow.y += (frame.ball[1] - follow.y) * k;
+          view = fit(canvas.clientWidth, canvas.clientHeight, follow.x, follow.y);
+        }
+        const recent = Array.from({ length: 8 }, (_, i) => get(tick - i * STRIDE)).filter((f) => f !== undefined);
+        const differs = match.differs && tick <= match.now;
+        draw(canvas, {
+          frame, next: get(tick + STRIDE) ?? frame, part: (at - tick) / STRIDE, recent, layer, picked, held,
+          before: differs ? match.before.get(tick) : undefined, site: (n) => match!.site(n),
+        }, view);
+        slider.min = String(match.first);
+        slider.max = String(Math.max(match.last, match.first + 1));
+        if (!sliding) slider.value = String(at);
+        $('.score').textContent = `Yellow ${frame.score[0]} : ${frame.score[1]} Blue`;
+        const again = tick <= match.now && match.before.has(tick);
+        $('.now').textContent = sliding || !again ? PHASES[frame.phase]
+          : differs ? 'Going differently. The outlines are the first time.'
+          : 'The same again, to the last bit. Move something.';
+      };
+
+      const run = (now: number) => {
+        request = requestAnimationFrame(run);
+        const passed = Math.max(0, now - before) / 1000;
+        before = now;
+        if (!match || sliding) return show();
+        const from = time;
+        time = Math.min(time + (passed / TICK) * (slow ? 0.2 : 1), match.now + MOST_TICKS);
+        // Up to the frame after this moment, to draw between the two.
+        while (match.now < time + STRIDE) {
+          if (held) hold(held, match);
+          match.step();
+        }
+        if (held) time = Math.max(from, time);
+        show();
+      };
+      const update = () => {
+        this.classList.toggle('is-playing', playing);
+        $('.play').setAttribute('aria-label', playing ? 'Pause' : 'Play');
+        cancelAnimationFrame(request);
+        before = performance.now();
+        if (match && playing && visible) request = requestAnimationFrame(run);
+        else show();
+      };
+      const hold = ({ robot, x, y }: Held, match: Match) => {
+        if (robot < 0) match.change('put_ball', x, y, 0, 0);
+        else match.change('put_robot', robot < ROBOTS / 2 ? 0 : 1, robot % (ROBOTS / 2), x, y);
+      };
+      const restart = () => {
+        match!.start(seed, LINE_UP);
+        time = match!.now;
+        follow = { x: 0, y: 0 };
+        update();
+      };
+
+      $('.play').addEventListener('click', () => {
+        playing = !playing;
+        update();
+      });
+      $('.slow').addEventListener('click', ({ currentTarget }) => {
+        slow = !slow;
+        (currentTarget as HTMLElement).setAttribute('aria-pressed', String(slow));
+      });
+      $('.new').addEventListener('click', () => {
+        if (!match) return;
+        seed++;
+        playing = true;
+        restart();
+      });
+      slider.addEventListener('input', () => {
+        sliding = true;
+        time = Number(slider.value);
+        if (!playing) show();
+      });
+      slider.addEventListener('change', () => {
+        sliding = false;
+        match?.rewind(time);
+        update();
+      });
+      for (const button of layers) {
+        button.addEventListener('click', () => {
+          layer = button.dataset.layer as Layer;
+          $('.lead span').textContent = button.dataset.text!;
+          choose(undefined);
+          for (const b of layers) b.setAttribute('aria-pressed', String(b === button));
+          show();
+        });
+      }
+
+      const choose = (d: Draw | undefined) => {
+        picked = d;
+        canvas.style.cursor = d ? 'pointer' : '';
+        if (!d && layer === 'code') return; // the last one stays, to get to the link
+        link.hidden = !d;
+        if (!d) return;
+        const [file, line] = match!.site(d.site).split(':');
+        link.textContent = `${file.replace('crates/', '')}, line ${line}`;
+        link.href = `${this.dataset.code}${file}#L${line}`;
+      };
+      const onField = ({ clientX, clientY }: { clientX: number; clientY: number }) => {
+        const box = canvas.getBoundingClientRect();
+        return {
+          x: view.cx + (clientX - box.left - box.width / 2) / view.scale,
+          y: view.cy - (clientY - box.top - box.height / 2) / view.scale,
+        };
+      };
+      /** The ball is -1. */
+      const under = (e: { clientX: number; clientY: number }, reach: number) => {
+        const frame = match && match.frame(Math.floor(time / STRIDE) * STRIDE);
+        if (!frame) return;
+        const { x, y } = onField(e);
+        if (Math.hypot(frame.ball[0] - x, frame.ball[1] - y) * view.scale < reach) return -1;
+        let best: number | undefined, least = Math.max(reach / view.scale, 95 * enlarged(view.scale));
+        for (let i = 0; i < ROBOTS; i++) {
+          const robot = robotAt(frame, i), distance = Math.hypot(robot.x - x, robot.y - y);
+          if (robot.there && distance < least) [best, least] = [i, distance];
+        }
+        return best;
+      };
+
+      canvas.addEventListener('pointerdown', (e) => {
+        const robot = under(e, e.pointerType === 'mouse' ? 12 : 24);
+        if (robot === undefined || !match) return;
+        match.rewind(Math.floor(time));
+        time = match.now;
+        canvas.setPointerCapture(e.pointerId);
+        held = { robot, ...onField(e), vx: 0, vy: 0, at: e.timeStamp };
+        e.preventDefault();
+        // While paused, one tick shows the change.
+        if (!playing) nudge();
+      });
+      const nudge = () => {
+        if (held) hold(held, match!);
+        for (let i = 0; i < STRIDE; i++) match!.step();
+        time = match!.now;
+        show();
+      };
+      canvas.addEventListener('pointermove', (e) => {
+        if (held) {
+          const { x, y } = onField(e), dt = Math.max(1, e.timeStamp - held.at) / 1000;
+          // Smoothed, since pointers jump.
+          const speed = (old: number, moved: number) => old + (moved / dt - old) * Math.min(1, dt / 0.05);
+          held = { ...held, x, y, vx: speed(held.vx, x - held.x), vy: speed(held.vy, y - held.y), at: e.timeStamp };
+          if (!playing) nudge();
+          return;
+        }
+        if (layer === 'code' && match) {
+          const frame = match.frame(Math.floor(time / STRIDE) * STRIDE), { x, y } = onField(e);
+          choose(frame && pick(frame, x, y, 10 / view.scale));
+          if (!playing) show();
+        }
+        if (!picked) canvas.style.cursor = under(e, 12) === undefined ? '' : 'grab';
+      });
+      const release = (e: PointerEvent) => {
+        if (!held || !match) return;
+        const { robot, x, y } = held;
+        const still = e.timeStamp - held.at > 80;
+        if (robot < 0) match.change('put_ball', x, y, still ? 0 : held.vx, still ? 0 : held.vy);
+        else if (Math.abs(x) > 6150 || Math.abs(y) > 4650) match.change('remove_robot', robot < ROBOTS / 2 ? 0 : 1, robot % (ROBOTS / 2));
+        held = undefined;
+        if (!playing) nudge();
+      };
+      canvas.addEventListener('pointerup', release);
+      canvas.addEventListener('pointercancel', release);
+      canvas.addEventListener('click', () => picked && window.open(link.href, '_blank', 'noopener'));
+      // Dragging a robot must not scroll the page, and dragging the field must.
+      canvas.addEventListener('touchstart', (e) => {
+        if (under(e.touches[0], 24) !== undefined) e.preventDefault();
+      }, { passive: false });
+
+      new ResizeObserver(show).observe(canvas);
+      new IntersectionObserver(async ([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible && !this.classList.contains('is-loading')) {
+          this.classList.add('is-loading');
+          try {
+            match = await Match.load(this.dataset.src!);
+          } catch (e) {
+            $('.now').textContent = 'The match could not be loaded.';
+            throw e;
+          }
+          this.classList.add('is-live');
+          return restart();
+        }
+        update();
+      }, { rootMargin: '200px' }).observe(canvas);
+    }
+  }
+  customElements.define('live-match', LiveMatch);
+</script>
+
+<style>
+  live-match {
+    display: block;
+    padding-bottom: var(--space);
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: clamp(24rem, 66svh, 60vw);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  @media (max-width: 760px) {
+    canvas {
+      height: 60svh;
+    }
+  }
+
+  .wrap {
+    display: grid;
+    gap: 1.25rem clamp(2rem, 6vw, 5rem);
+  }
+
+  .player {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    accent-color: var(--ball);
+    cursor: pointer;
+  }
+
+  button {
+    padding: 0.35rem 0;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: none;
+    color: var(--on-dark-muted);
+    font: 600 1.0625rem/1.3 var(--font);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  button:hover,
+  button[aria-pressed='true'] {
+    color: var(--on-dark);
+  }
+
+  button[aria-pressed='true'] {
+    border-color: var(--ball);
+  }
+
+  .play {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    color: var(--on-dark);
+  }
+
+  .is-playing .to-play,
+  live-match:not(.is-playing) .to-pause {
+    display: none;
+  }
+
+  .state {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    max-width: none;
+    margin-top: -1rem;
+    font-weight: 500;
+  }
+
+  .score {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .now {
+    color: var(--on-dark-muted);
+  }
+
+  .layers {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: start;
+    gap: 0.25rem 1.5rem;
+  }
+
+  .muted {
+    margin-top: 1.1rem;
+  }
+
+  @media (max-width: 899px) {
+    .lead {
+      min-height: 11.6em;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .wrap {
+      grid-template-columns: max-content minmax(0, 1fr);
+    }
+
+    .player,
+    .state {
+      grid-column: 1 / -1;
+    }
+
+    .lead {
+      min-height: 5.8em;
+    }
+  }
+</style>

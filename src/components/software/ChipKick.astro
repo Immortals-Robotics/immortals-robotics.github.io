@@ -1,0 +1,74 @@
+---
+// A chipped ball from the side, to scale, with the numbers that tyr-rs measured in recorded matches:
+// docs/sim/calibration/dynamics.md there. Units are centimetres.
+const G = 981;
+const SPEED = 438; // typical, at 45 degrees
+const KEEPS = { up: [0.46, 0.38], along: [0.7, 0.87] }; // of its speed, at the first bounce and at later ones
+
+const hops: { x: number; length: number; height: number }[] = [];
+let x = 0, along = SPEED * Math.SQRT1_2, up = along;
+for (let i = 0; i < 4; i++) {
+  const time = (2 * up) / G;
+  hops.push({ x, length: along * time, height: (up * up) / (2 * G) });
+  x += along * time;
+  up *= KEEPS.up[Math.min(i, 1)];
+  along *= KEEPS.along[Math.min(i, 1)];
+}
+const END = 345;
+const flight = `M0 0${hops.map(({ length, height }) => `q${(length / 2).toFixed(1)} ${(-2 * height).toFixed(1)} ${length.toFixed(1)} 0`).join('')}H${END}`;
+const metres = (cm: number) => `${(cm / 100).toFixed(1)} m`;
+const robots = [70, 122];
+const [first, second] = hops;
+---
+
+<svg viewBox={`-30 -66 ${END + 36} 88`} role="img" aria-label={`A chipped ball flies ${metres(first.length)}, over two robots, bounces and flies another ${metres(second.length)} before it rolls`}>
+  <path class="ground" d={`M-30 0H${END + 6}`}></path>
+  {[-14, ...robots].map((at) => <path class="robot" d={`M${at - 9} 0v-14.5h18v14.5z`} />)}
+  <path class="flight" d={flight}></path>
+  {[0.18, 0.5, 0.82].map((t) => <circle class="ball" cx={first.length * t} cy={-4 * first.height * t * (1 - t)} r="2.15" />)}
+  <circle class="ball" cx={END - 22} cy="-2.15" r="2.15"></circle>
+  <text x={first.length / 2} y={-first.height - 6} text-anchor="middle">{Math.round(first.height)} cm high</text>
+  <text x={first.length / 2} y="14" text-anchor="middle">{metres(first.length)}</text>
+  <text x={second.x + second.length / 2} y="14" text-anchor="middle">{metres(second.length)}</text>
+  <path class="mark" d={`M0 4v5M${first.length} 4v5M${second.x + second.length} 4v5`}></path>
+</svg>
+
+<style>
+  svg {
+    width: 100%;
+  }
+
+  .ground,
+  .mark {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 0.6;
+  }
+
+  .robot {
+    fill: light-dark(#1d2a2c, #4a6165);
+  }
+
+  .flight {
+    fill: none;
+    stroke: var(--ball);
+    stroke-width: 0.9;
+    stroke-dasharray: 2.6 1.8;
+  }
+
+  .ball {
+    fill: var(--ball);
+  }
+
+  text {
+    fill: var(--text);
+    font-size: 6.2px;
+    font-weight: 500;
+  }
+
+  @media (max-width: 760px) {
+    text {
+      font-size: 11px;
+    }
+  }
+</style>

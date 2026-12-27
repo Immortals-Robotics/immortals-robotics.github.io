@@ -49,9 +49,9 @@ docs/                   brand palette
 
 `components/robots/` draws the robots on the Hardware page with plain WebGL2, no libraries. The models in `assets/robots/models/` are simplified drawings exported from our CAD: motors, screws, gears and electronic components are stand-ins, not their makers' models. Part texts are in `RobotExplorer.astro`; camera angles and what fades out per part are the `VIEWS` table in `robot-view.ts`.
 
-### The game on the Software page
+### The match on the Software page
 
-`components/software/` plays `assets/software/replay.json`, 14 seconds of a simulated game with what our software put out for the blue team: the predicted way of the ball, roles, zone scores and paths. The format is described in `replay.ts`. It was recorded with [tyr-rs](https://github.com/Immortals-Robotics/tyr-rs) at 654aab6 (`tyr::simdrive`, division A, 11 robots per team, seed 40, seconds 4.6 to 18.4).
+`components/software/LiveMatch.astro` runs `assets/software/tyr.wasm`: [tyr-rs](https://github.com/Immortals-Robotics/tyr-rs) at 654aab6, with its simulator and both teams' software, compiled to WebAssembly. `match.ts` steps it, keeps the last 20 seconds and goes back in them, and `draw.ts` draws it. `tools/tyr-web/build.sh` builds it. After a rebuild, look at all five layers on the page: they find their drawings by source file, and show nothing if the paths are wrong.
 
 ### Images
 

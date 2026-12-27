@@ -1,0 +1,31 @@
+[package]
+name = "tyr-web"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+
+[workspace]
+exclude = ["tyr-rs"]
+
+[dependencies]
+tyr = { path = "tyr-rs/crates/tyr" }
+base = { path = "tyr-rs/crates/base" }
+guard = { path = "tyr-rs/crates/guard" }
+jobs = { path = "tyr-rs/crates/jobs" }
+proto = { path = "tyr-rs/crates/proto" }
+record = { path = "tyr-rs/crates/record" }
+sim = { path = "tyr-rs/crates/sim" }
+sim-net = { path = "tyr-rs/crates/sim-net" }
+
+# The browser has no sockets. Nothing here opens one, but the stack links the code that does.
+[patch.crates-io]
+socket2 = { path = "socket2" }
+
+[profile.release]
+debug = false
+lto = "fat"
+codegen-units = 1
+opt-level = 3
+panic = "abort"
