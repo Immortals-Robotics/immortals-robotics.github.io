@@ -45,7 +45,7 @@ docs/                   brand palette
 
 **Team member, publication**: add an entry to the corresponding YAML file; the comment at the top of each file shows the fields. Publications are listed on the Publications page; link code and board designs from the Software and Hardware pages.
 
-**Sponsor page**: the costs and packages are the lists at the top of `pages/sponsors.astro`. The total also stands in its first list.
+**Sponsor page**: the costs are the lists at the top of `pages/sponsors.astro`; the totals also stand in its headings. What each level gets is at the top of `components/SponsorLevels.astro`, with the logo sizes of the pictures in its styles.
 
 ### 3D robots
 
