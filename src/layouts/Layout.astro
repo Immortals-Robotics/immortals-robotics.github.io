@@ -100,7 +100,7 @@ const path = Astro.url.pathname;
       <slot />
     </main>
 
-    <footer class="site-footer on-black">
+    <footer id="contact" class="site-footer on-black">
       <div class="wrap">
         <div class="footer-brand">
           <img src={logo.src} alt={SITE.fullName} width="233" height="210" loading="lazy" />
@@ -220,7 +220,7 @@ const path = Astro.url.pathname;
     cursor: pointer;
   }
 
-  @media (max-width: 860px) {
+  @media (max-width: 900px) {
     .menu-toggle {
       display: block;
       order: 1;
