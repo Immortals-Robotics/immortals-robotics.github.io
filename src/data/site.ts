@@ -17,7 +17,7 @@ export const NAV: { href: string; label: string }[] = [
   { href: '/results/', label: 'Results' },
   { href: '/publications/', label: 'Publications' },
   { href: '/team/', label: 'Team' },
-  { href: '/contact/', label: 'Contact' },
+  { href: '/sponsors/', label: 'Sponsors' },
 ];
 
 export const mailto = (subject?: string) =>

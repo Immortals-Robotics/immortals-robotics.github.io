@@ -9,6 +9,7 @@ export default defineConfig({
   redirects: {
     '/about': '/team/',
     '/achievements': '/results/',
+    '/contact': '/#contact',
     '/gallery': '/results/',
     '/news': '/results/',
     '/news/robocup-2023': '/results/#robocup-2023',
