@@ -40,10 +40,10 @@ const ROBOTS = [
     },
   },
   {
-    // Still in development: only its outside, in the dark, and no parts to pick.
+    // Still in development: in the dark, no parts to pick, and the file only has what can be seen from outside.
     year: 2027,
     model: { url: model2027, dots: 133.3, night: true },
-    text: { whole: 'Our next robot, still in development. We will show more of it once it has played.' },
+    text: { whole: 'Our next robot, still in development. The details below are preliminary.' },
   },
 ];
 const specs = await getCollection('robots');
@@ -101,7 +101,6 @@ const specs = await getCollection('robots');
         parts.inert = !robot.text.wheels;
         for (const list of this.querySelectorAll<HTMLElement>('[data-specs]'))
           list.classList.toggle('shown', list.dataset.specs === String(year));
-        this.querySelector<HTMLElement>('.specs')!.hidden = !this.querySelector('.shown');
         text.textContent = robot.text[shown]!;
         if (!view) return;
         try {
@@ -237,10 +236,6 @@ const specs = await getCollection('robots');
   .specs {
     display: grid;
     padding-bottom: clamp(2rem, 5vw, 4rem);
-  }
-
-  .specs[hidden] {
-    display: none;
   }
 
   .specs dl {
