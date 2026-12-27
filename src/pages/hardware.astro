@@ -9,7 +9,7 @@ import RobotTop from '../components/RobotTop.astro';
 import { SITE } from '../data/site';
 import lineup from '../assets/robots/lineup-row.jpg';
 
-const robots = (await getCollection('robots')).sort((a, b) => b.data.year - a.data.year);
+const robots = await getCollection('robots');
 
 const BOARDS = [
   { name: 'Main board', repo: 'MainBoard' },
@@ -49,33 +49,9 @@ const facing = (x: number, y: number) => (Math.atan2(BALL[0] - x, y - BALL[1]) *
 
   <RobotExplorer />
 
-  <section class="section" aria-labelledby="generations-title">
+  <section class="section" aria-labelledby="older-title">
     <div class="wrap">
-      <div class="split">
-        <h2 id="generations-title">Two generations</h2>
-        <p class="lead">
-          The 2026 robot keeps the motors, gears and wheels of the one from 2011. The electronics, the radio and the
-          dribbler are new.
-        </p>
-      </div>
-      <table class="specs">
-        <thead>
-          <tr>
-            <td></td>
-            {robots.map(({ data }) => <th scope="col" class="display">{data.year}</th>)}
-          </tr>
-        </thead>
-        <tbody>
-          {
-            Object.keys(robots[0].data.specs).map((label) => (
-              <tr>
-                <th scope="row">{label}</th>
-                {robots.map(({ data }) => <td>{data.specs[label]}</td>)}
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+      <h2 id="older-title">The robots from 2011</h2>
       <div class="shots">
         {
           robots.flatMap(({ data }) => data.images).map(({ src, alt, caption }) => (
@@ -179,60 +155,6 @@ const facing = (x: number, y: number) => (Math.atan2(BALL[0] - x, y - BALL[1]) *
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
     gap: 1.5rem;
-  }
-
-  .specs {
-    width: 100%;
-    margin-top: clamp(1.5rem, 3vw, 2.5rem);
-    border-collapse: collapse;
-    table-layout: fixed;
-  }
-
-  .specs :is(th, td) {
-    padding: 0.8rem 1.5rem 0.8rem 0;
-    text-align: left;
-    vertical-align: baseline;
-  }
-
-  .specs thead th {
-    font-size: 2.1rem;
-    line-height: 1.1;
-  }
-
-  .specs tbody tr {
-    border-top: 1px solid var(--line);
-  }
-
-  .specs tbody th {
-    color: var(--muted);
-    font-weight: inherit;
-  }
-
-  @media (min-width: 640px) {
-    .specs thead td {
-      width: 11rem;
-    }
-  }
-
-  /* On a phone the label sits above its two values. */
-  @media (max-width: 639px) {
-    .specs tr {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      padding-block: 0.7rem;
-    }
-
-    .specs :is(th, td) {
-      padding-block: 0;
-    }
-
-    .specs thead td {
-      display: none;
-    }
-
-    .specs tbody th {
-      grid-column: 1 / -1;
-    }
   }
 
   .facts div {

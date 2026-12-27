@@ -64,12 +64,12 @@ const team = defineCollection({
 });
 
 const robots = defineCollection({
-  // One Markdown file per robot generation, compared side by side on the Hardware page.
+  // One Markdown file per robot generation, for the viewer on the Hardware page.
   loader: glob({ pattern: '**/*.md', base: './src/content/robots' }),
   schema: ({ image }) =>
     z.object({
       year: z.number().int(),
-      /** Label to value. The newest robot's labels are the rows of the table. */
+      /** Label to value, in the order shown. */
       specs: z.record(z.string(), z.string()),
       images: z.array(z.object({ src: image(), alt: z.string(), caption: z.string() })).default([]),
     }),

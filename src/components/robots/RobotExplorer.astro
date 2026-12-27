@@ -1,7 +1,8 @@
 ---
-// The robots in 3D, by year and by part. Shows a picture of the same view until the page is scrolled
+// The robots in 3D, by year and by part, with the specs of the chosen year. Shows a picture of the same view until the page is scrolled
 // near it, then loads robot-view.ts and one model (about 0.4 MB); the other model on demand.
 import { Picture } from 'astro:assets';
+import { getCollection } from 'astro:content';
 import poster from '../../assets/robots/robot-2026-poster.png';
 import model2027 from '../../assets/robots/models/2027.robot?url';
 import model2026 from '../../assets/robots/models/2026.robot?url';
@@ -18,7 +19,7 @@ const ROBOTS = [
     year: 2026,
     model: { url: model2026, dots: 131.6, front: -60.4, letters: 102 },
     text: {
-      whole: 'Our newest robot, redesigned in early 2026. It is 18 cm across, the most the rules allow, and 14.5 cm high.',
+      whole: 'Our newest robot, redesigned in early 2026. It keeps the motors, gears and wheels of the one from 2011. The electronics, the radio and the dribbler are new.',
       wheels: `${WHEELS} Each one has its own 50 W motor.`,
       dribbler: 'A 20 W motor spins a 14 mm rubber bar, which spins the ball back against the robot. That is how it drives with the ball. Infrared sensors on both sides tell it when the ball is there.',
       kicker: KICK,
@@ -30,7 +31,7 @@ const ROBOTS = [
     year: 2011,
     model: { url: model2011, dots: 133.3, front: -55.3, letters: 96 },
     text: {
-      whole: 'Designed in 2011 and played with for years, with small changes along the way. It is 17.8 cm across and 14.3 cm high.',
+      whole: 'Designed in 2011 and played with for years, with small changes along the way.',
       wheels: `${WHEELS} Motors, gears and wheels carried over to the 2026 robot.`,
       dribbler: 'A 16 mm rubber bar spins the ball back against the robot. That is how it drives with the ball.',
       kicker: KICK,
@@ -45,6 +46,7 @@ const ROBOTS = [
     text: { whole: 'Our next robot, still in development. We will show more of it once it has played.' },
   },
 ];
+const specs = await getCollection('robots');
 ---
 
 <robot-explorer class="explorer on-field" data-robots={JSON.stringify(ROBOTS)}>
@@ -60,6 +62,15 @@ const ROBOTS = [
       {Object.entries(PARTS).map(([key, label], i) => <button type="button" data-part={key} aria-pressed={i ? 'false' : 'true'}>{label}</button>)}
     </div>
     <p class="lead" aria-live="polite">{ROBOTS[0].text.whole}</p>
+  </div>
+  <div class="wrap specs">
+    {
+      specs.map(({ data }) => (
+        <dl data-specs={data.year} class:list={{ shown: data.year === 2026 }}>
+          {Object.entries(data.specs).map(([label, value]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+        </dl>
+      ))
+    }
   </div>
 </robot-explorer>
 
@@ -88,6 +99,9 @@ const ROBOTS = [
         for (const b of this.querySelectorAll<HTMLButtonElement>('button'))
           b.setAttribute('aria-pressed', String(b.dataset.year === String(year) || b.dataset.part === shown));
         parts.inert = !robot.text.wheels;
+        for (const list of this.querySelectorAll<HTMLElement>('[data-specs]'))
+          list.classList.toggle('shown', list.dataset.specs === String(year));
+        this.querySelector<HTMLElement>('.specs')!.hidden = !this.querySelector('.shown');
         text.textContent = robot.text[shown]!;
         if (!view) return;
         try {
@@ -219,6 +233,40 @@ const ROBOTS = [
     gap: 0.25rem 1.5rem;
   }
 
+  /* All lists share one cell, so the page doesn't move when another robot is picked. */
+  .specs {
+    display: grid;
+    padding-bottom: clamp(2rem, 5vw, 4rem);
+  }
+
+  .specs[hidden] {
+    display: none;
+  }
+
+  .specs dl {
+    grid-area: 1 / 1;
+    columns: 2 20rem;
+    column-gap: 4rem;
+    visibility: hidden;
+  }
+
+  .specs .shown {
+    visibility: visible;
+  }
+
+  .specs dl div {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr;
+    gap: 1rem;
+    padding-block: 0.7rem;
+    border-top: 1px solid var(--line);
+    break-inside: avoid;
+  }
+
+  .specs dt {
+    color: var(--on-dark-muted);
+  }
+
   .is-flat [role='group'] {
     display: none;
   }
@@ -246,7 +294,8 @@ const ROBOTS = [
 
     .panel {
       position: absolute;
-      inset: 0;
+      inset: 0 0 auto;
+      height: clamp(34rem, 82vh, 50rem); /* as the stage */
       align-content: start;
       grid-template-columns: 20rem;
       padding-block: clamp(2rem, 5vw, 4rem);
