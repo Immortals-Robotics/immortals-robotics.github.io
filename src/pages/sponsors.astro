@@ -1,0 +1,311 @@
+---
+import { Picture } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { SITE, mailto } from '../data/site';
+import inside from '../assets/sponsors/inside.png';
+import drive from '../assets/sponsors/drive.png';
+import dribbler from '../assets/sponsors/dribbler.png';
+import kicker from '../assets/sponsors/kicker.png';
+
+const facts = [
+  ['Who', 'Self-funded team of three from Germany, in RoboCup’s Small Size League since 2009'],
+  ['What', 'Teams of 18 cm robots play soccer with no human control. We design the robots, the electronics and the software.'],
+  ['Results', 'RoboCup: 2nd in 2011, 3rd in 2023 (Division A). RoboCup Asia-Pacific: 1st in 2018. German Open: 2nd in 2024. IranOpen: 1st in 2013 and 2016.'],
+  ['2027', 'RoboCup in Nuremberg, 17 to 20 June. Our goal is to win the Small Size League.'],
+  ['We need', 'About €30,000: €27,000 to build 15 robots and €3,000 for registration and accommodation. Parts count too.'],
+  ['You get', 'Your logo on our robots, shirts and website, and visits with the robots'],
+];
+
+// x and y are percentages of the picture.
+const parts = [
+  { x: 34, y: 9, name: 'Touch screen', text: 'Mounted above the main board' },
+  { x: 84.5, y: 19, name: 'Main board', text: 'Our own design: Raspberry Pi Compute Module 4, 5 GHz Wi-Fi, IMU and one plug-in driver board per motor' },
+  { x: 40, y: 44, name: 'Kicker capacitors', text: 'Store the energy for each kick, charged from the 6-cell LiPo battery' },
+  { x: 29, y: 80, name: 'Wheels', text: '60.4 mm, with 18 small rollers so the robot can drive in any direction' },
+  { x: 72, y: 70.5, name: 'Dribbler', text: 'A driven 14 mm bar that spins the ball back towards the robot' },
+  { x: 65, y: 83, name: 'Kicker', text: 'A plunger for straight kicks and a shovel that chips the ball over other robots' },
+];
+
+const units = [
+  { image: drive, alt: 'The robot base with four black motors, each beside its wheel', name: 'Drive', text: 'Four 50 W maxon EC 45 flat motors, geared 49:12, with field-oriented control and magnetic wheel encoders' },
+  { image: dribbler, alt: 'The dribbler: an orange bar between two uprights, holding a golf ball', name: 'Dribbler', text: '20 W maxon EC 22 motor. An infrared sensor detects the ball.' },
+  { image: kicker, alt: 'The kicker: a copper coil and plunger behind the kicking plates', name: 'Kicker', text: 'A coil pulls a steel plunger forward and it hits the ball. A second, flat plunger tips the chip shovel.' },
+];
+
+const costs = [
+  ['One new robot', 'Machined parts and wheels 43%, motors 25%, circuit boards 18%, everything else 14%. Likely between €2,300 and €2,850.', '€2,550'],
+  ['15 new robots', 'Division A matches are 11 against 11', '€38,000'],
+  ['Parts we already own', 'Motors, compute modules and other parts we reuse', '−€11,000'],
+  ['RoboCup registration', 'One team and three people, at the 2025 early rates. The 2027 fees are not published yet.', '€2,170'],
+  ['Accommodation', 'Three people, seven nights in Nuremberg', '€525 to €800'],
+  ['Travel', 'Almost free, as RoboCup is in Germany', '€0'],
+];
+
+const levels = ['Bronze', 'Silver', 'Gold', 'Platinum'];
+const packages = [
+  ['Price', 'up to €2,000', 'from €2,000', 'from €5,000', 'from €10,000'],
+  ['Website', 'Logo and link', 'Logo and link', 'Also on the home page', 'Also on the home page'],
+  ['Instagram', 'One post', 'One post', 'One post, then named in updates', 'One post, then named in updates'],
+  ['Team shirts', 'No', 'Small logo', 'Medium logo', 'Large logo'],
+  ['All robots', 'No', 'No', 'Small logo', 'Large logo'],
+  ['Visit to your company', 'No', 'No', 'Talk with one robot', 'Demo with the team, and you can drive the robots'],
+];
+---
+
+<Layout title="Sponsors" description="What Immortals need for RoboCup 2027 in Nuremberg, what it costs and what sponsors get.">
+  <PageHeader title="Sponsors" view="325 420 300 60">
+    <p>What we need for RoboCup 2027 in Nuremberg, and what sponsors get.</p>
+  </PageHeader>
+
+  <div class="wrap page">
+    <dl class="facts">
+      {facts.map(([key, value]) => (<div><dt>{key}</dt><dd>{value}</dd></div>))}
+      <div><dt>Contact</dt><dd><a href={mailto('Sponsoring Immortals')}>{SITE.email}</a></dd></div>
+    </dl>
+
+    <section aria-labelledby="inside">
+      <h2 id="inside">Inside the 2026 robot</h2>
+      <div class="inside">
+        <div class="render">
+          <Picture
+            src={inside}
+            alt="The 2026 robot without its cover: touch screen and main board raised above two blue kicker capacitors, with the wheels, orange dribbler bar and kicker below"
+            formats={['avif', 'webp']}
+            widths={[480, 800, 1200, 1800]}
+            sizes="(min-width: 960px) 720px, 100vw"
+          />
+          {parts.map(({ x, y }, i) => (<span class="pin" style={`left:${x}%;top:${y}%`} aria-hidden="true">{i + 1}</span>))}
+        </div>
+        <ol>
+          {parts.map(({ name, text }) => (<li><h3>{name}</h3><p>{text}</p></li>))}
+        </ol>
+      </div>
+      <ul class="units" role="list">
+        {units.map(({ image, alt, name, text }) => (
+          <li>
+            <div class="render"><Picture src={image} alt={alt} formats={['avif', 'webp']} widths={[440, 880]} sizes="(min-width: 720px) 390px, 100vw" /></div>
+            <h3>{name}</h3>
+            <p>{text}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="muted">
+        180 mm wide, 145 mm high. Rendered from our CAD with the cover removed and the top raised. Bought parts are
+        simplified. <a href="/hardware/">See it in 3D</a>, next to a first look at the <a href="/hardware/#2027">2027 robot</a>.
+      </p>
+    </section>
+
+    <section aria-labelledby="costs">
+      <h2 id="costs">What 2027 costs</h2>
+      <div class="scroll">
+        <table class="costs">
+          <thead><tr><th>Item</th><th>Based on</th><th class="num">Cost</th></tr></thead>
+          <tbody>
+            {costs.map(([item, basis, cost]) => (<tr><th>{item}</th><td>{basis}</td><td class="num">{cost}</td></tr>))}
+          </tbody>
+          <tfoot><tr><th>Still needed</th><td></td><td class="num">about €30,000</td></tr></tfoot>
+        </table>
+      </div>
+      <p>
+        Estimates from 27 December 2026, including VAT. The robot's design isn't final. About half of the hardware cost is
+        from list prices and past orders, a quarter is worked out from last year's quotes and a quarter is our own estimate.
+        Our labour and tools are not included. Until now we have paid for everything ourselves.
+      </p>
+    </section>
+
+    <section aria-labelledby="packages">
+      <h2 id="packages">What sponsors get</h2>
+      <div class="scroll" tabindex="0" role="region" aria-labelledby="packages">
+        <table class="levels">
+          <thead><tr><td></td>{levels.map((l) => <th>{l}</th>)}</tr></thead>
+          <tbody>
+            {packages.map(([row, ...cells]) => (<tr><th>{row}</th>{cells.map((c) => <td class:list={{ no: c === 'No' }}>{c}</td>)}</tr>))}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Prices are per season. One robot costs about €2,550. Parts, circuit boards and machine time count at their normal
+        price. For other arrangements, write to <a href={mailto('Sponsoring Immortals')}>{SITE.email}</a>.
+      </p>
+    </section>
+  </div>
+</Layout>
+
+<style>
+  .page {
+    display: grid;
+    gap: clamp(3rem, 6vw, 5rem);
+    padding-block: clamp(2.5rem, 5vw, 4rem) var(--space);
+  }
+
+  .page > * {
+    min-width: 0;
+  }
+
+  h2 {
+    margin-bottom: 1.25rem;
+    font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+  }
+
+  h3 {
+    font: 600 1.0625rem/1.4 var(--font);
+    letter-spacing: 0;
+  }
+
+  .facts > div {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: 1rem;
+    padding-block: 0.6rem;
+    border-top: 1px solid var(--line);
+  }
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    overflow-wrap: anywhere;
+    min-width: 0;
+    max-width: 75ch;
+  }
+
+  /* The robot is mostly black, so its pictures need a light ground in both themes. */
+  .render {
+    position: relative;
+    background: light-dark(transparent, #cfdada);
+  }
+
+  .render :global(img) {
+    width: 100%;
+  }
+
+  .inside {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    align-items: center;
+    gap: 1.5rem clamp(2rem, 5vw, 4rem);
+  }
+
+  .pin,
+  ol > li::before {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: var(--field);
+    color: var(--on-dark);
+    font: 600 0.9375rem/1 var(--font);
+  }
+
+  .pin {
+    position: absolute;
+    translate: -50% -50%;
+    box-shadow: 0 0 0 2px #fff;
+  }
+
+  ol {
+    counter-reset: part;
+    padding: 0;
+    list-style: none;
+  }
+
+  ol > li {
+    display: grid;
+    grid-template-columns: 1.75rem 1fr;
+    column-gap: 1rem;
+    padding-block: 0.7rem;
+    border-top: 1px solid var(--line);
+    counter-increment: part;
+  }
+
+  ol > li::before {
+    content: counter(part);
+    grid-row: span 2;
+  }
+
+  .units {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 2rem;
+    margin-block: 2.5rem 1.5rem;
+  }
+
+  .units h3 {
+    margin-top: 0.75rem;
+  }
+
+  .scroll {
+    margin-bottom: 1rem;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  .levels {
+    min-width: 46rem;
+  }
+
+  .costs th {
+    white-space: nowrap;
+  }
+
+  :is(th, td) {
+    padding: 0.65rem 1rem 0.65rem 0;
+    border-bottom: 1px solid var(--line);
+    font-weight: 320;
+    vertical-align: top;
+  }
+
+  :is(thead, tfoot) th,
+  tbody th,
+  tfoot td {
+    font-weight: 600;
+  }
+
+  .num {
+    padding-right: 0;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  /* On phones the basis goes below the item and its cost. */
+  @media (max-width: 640px) {
+    .facts > div {
+      grid-template-columns: 4.5rem 1fr;
+    }
+
+    .costs thead,
+    .costs tfoot td:empty {
+      display: none;
+    }
+
+    .costs tr {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      padding-block: 0.6rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .costs :is(th, td) {
+      padding-block: 0;
+      border: 0;
+    }
+
+    .costs td:not(.num) {
+      grid-row: 2;
+      grid-column: 1 / -1;
+      color: var(--muted);
+    }
+  }
+
+  .no {
+    color: var(--muted);
+  }
+</style>

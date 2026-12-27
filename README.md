@@ -45,6 +45,8 @@ docs/                   brand palette
 
 **Team member, publication**: add an entry to the corresponding YAML file; the comment at the top of each file shows the fields. Publications are listed on the Publications page; link code and board designs from the Software and Hardware pages.
 
+**Sponsor page**: the costs and packages are the lists at the top of `pages/sponsors.astro`. The total also stands in its first list.
+
 ### 3D robots
 
 `components/robots/` draws the robots on the Hardware page with plain WebGL2, no libraries. The models in `assets/robots/models/` are simplified drawings exported from our CAD: motors, screws, gears and electronic components are stand-ins, not their makers' models. Part texts are in `RobotExplorer.astro`; camera angles and what fades out per part are the `VIEWS` table in `robot-view.ts`.
