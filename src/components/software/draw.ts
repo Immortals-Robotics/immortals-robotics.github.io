@@ -63,6 +63,7 @@ export function draw(canvas: HTMLCanvasElement, scene: Scene, view: View) {
   const g = canvas.getContext('2d')!;
   const css = getComputedStyle(canvas);
   const colour = (name: string) => css.getPropertyValue(`--${name}`);
+  const field = getComputedStyle(canvas.parentElement!).backgroundColor;
   const { scale } = view;
   const px = 1 / scale;
   g.setTransform(1, 0, 0, 1, 0, 0);
@@ -204,7 +205,7 @@ export function draw(canvas: HTMLCanvasElement, scene: Scene, view: View) {
   if (layer === 'roles') {
     g.font = `600 ${13 * px}px ${css.fontFamily}`;
     g.textAlign = 'center';
-    g.strokeStyle = colour('field');
+    g.strokeStyle = field;
     g.lineWidth = 4 * px;
     g.fillStyle = '#fff';
     for (let i = ROBOTS / 2; i < ROBOTS; i++) {
@@ -260,8 +261,7 @@ export function draw(canvas: HTMLCanvasElement, scene: Scene, view: View) {
     g.setTransform(dpr, 0, 0, dpr, x * dpr, y * dpr);
     g.beginPath();
     g.arc(0, 0, r, 0, TAU);
-    g.fillStyle = '#075c54';
-    g.fill();
+    for (const layer of [field, 'rgb(0 0 0 / 0.25)']) g.fillStyle = layer, g.fill();
     g.save();
     g.clip();
     g.scale(zoom, zoom);

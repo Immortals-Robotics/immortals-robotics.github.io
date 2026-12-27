@@ -229,8 +229,8 @@ const [first] = Object.values(LAYERS);
         if (!playing) nudge();
       });
       const nudge = () => {
-        hold(held!, match!);
-        match!.step(), match!.step();
+        if (held) hold(held, match!);
+        for (let i = 0; i < STRIDE; i++) match!.step();
         time = match!.now;
         show();
       };
@@ -257,7 +257,7 @@ const [first] = Object.values(LAYERS);
         if (robot < 0) match.change('put_ball', x, y, still ? 0 : held.vx, still ? 0 : held.vy);
         else if (Math.abs(x) > 6150 || Math.abs(y) > 4650) match.change('remove_robot', robot < ROBOTS / 2 ? 0 : 1, robot % (ROBOTS / 2));
         held = undefined;
-        if (!playing) show();
+        if (!playing) nudge();
       };
       canvas.addEventListener('pointerup', release);
       canvas.addEventListener('pointercancel', release);
@@ -398,7 +398,7 @@ const [first] = Object.values(LAYERS);
 
   @media (min-width: 900px) {
     .wrap {
-      grid-template-columns: 20rem minmax(0, 1fr);
+      grid-template-columns: max-content minmax(0, 1fr);
     }
 
     .player,
