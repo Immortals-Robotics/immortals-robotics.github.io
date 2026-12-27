@@ -5,13 +5,6 @@ import PageHeader from '../components/PageHeader.astro';
 import MatchReplay from '../components/software/MatchReplay.astro';
 import gui from '../assets/software/tyr-gui.png';
 
-// Time per decision in ms, replaying part of a real 11 against 11 match and playing both teams, on an Apple M2 Pro.
-const TICKS = [
-  { ms: 0.49, label: 'Typical', value: '0.5 ms' },
-  { ms: 3.3, label: '999 times out of 1,000, less than', value: '3.3 ms' },
-  { ms: 8.8, label: 'Slowest', value: '8.8 ms' },
-];
-
 const VERSIONS = [
   { name: 'tyr-rs', language: 'Rust', text: 'New, written from the ground up. It plays whole games in the simulator, but it has not driven a real robot yet.' },
   { name: 'TyrSharp', language: 'C#', text: 'Played our last competition.' },
@@ -32,30 +25,7 @@ const VERSIONS = [
 
   <MatchReplay />
 
-  <section class="section" aria-labelledby="time-title">
-    <div class="wrap">
-      <div class="split">
-        <h2 id="time-title">Time per decision</h2>
-        <p class="lead">
-          At 100 decisions a second, each one has to be ready before the next is due. We timed the new version on part of
-          a recorded 11 against 11 match, playing both teams on a laptop chip.
-        </p>
-      </div>
-      <dl class="ticks">
-        {
-          TICKS.map(({ ms, label, value }) => (
-            <div>
-              <dt>{label}</dt>
-              <dd class="display" style={`--ms: ${ms}`}>{value}</dd>
-            </div>
-          ))
-        }
-      </dl>
-      <p class="muted">The orange line is at 10 ms. Measured on an Apple M2 Pro.</p>
-    </div>
-  </section>
-
-  <section class="section on-black" aria-labelledby="replay-title">
+  <section class="section on-soft" aria-labelledby="replay-title">
     <div class="wrap">
       <div class="split">
         <h2 id="replay-title">Replaying recorded games</h2>
@@ -91,6 +61,7 @@ const VERSIONS = [
       <div class="stack">
         <h2 id="versions-title">Three versions</h2>
         <p class="lead">All three are called Tyr, and all three are public on GitHub. So is <a href="https://github.com/Immortals-Robotics/Simulator">our simulator</a>.</p>
+        <p><a href="https://github.com/Immortals-Robotics">All our repositories</a></p>
       </div>
       <ul class="versions" role="list">
         {
@@ -123,37 +94,6 @@ const VERSIONS = [
     :global(main .on-field.page-header .wrap p) {
       margin-top: 0;
     }
-  }
-
-  .ticks {
-    margin-top: clamp(2rem, 4vw, 3rem);
-    border-right: 3px solid var(--ball);
-  }
-
-  .ticks div + div {
-    margin-top: 1.25rem;
-  }
-
-  .ticks dt {
-    color: var(--muted);
-  }
-
-  .ticks dd {
-    font-size: clamp(1.35rem, 2.6vw, 2rem);
-    line-height: 1.4;
-  }
-
-  /* To scale: the line on the right is at 10 ms. */
-  .ticks dd::after {
-    content: '';
-    display: block;
-    width: calc(var(--ms) * 10%);
-    height: 1.5rem;
-    background: var(--field);
-  }
-
-  .ticks + p {
-    margin-top: 1rem;
   }
 
   figure {

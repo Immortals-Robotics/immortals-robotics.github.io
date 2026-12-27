@@ -1,0 +1,71 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import PageHeader from '../components/PageHeader.astro';
+
+// Newest first; within a year, the file's order.
+const papers = (await getCollection('publications'))
+  .map(({ id, data }) => ({ id, ...data }))
+  .sort((a, b) => (b.year ?? 0) - (a.year ?? 0) || a.position - b.position);
+---
+
+<Layout
+  title="Publications"
+  description="Team description papers and other publications of the Immortals RoboCup Small Size League team."
+>
+  <PageHeader title="Publications" view="920 845 300 60">
+    <p>To qualify for RoboCup, every team writes a paper about its robots and software. These are ours.</p>
+  </PageHeader>
+
+  <ol class="wrap section" role="list">
+    {
+      papers.map((p) => (
+        <li id={p.id}>
+          <span class="year display">{p.year}</span>
+          <div>
+            <h2>{p.url ? <a href={p.url}>{p.title}</a> : p.title}</h2>
+            {p.award && <p>{p.award}</p>}
+            {p.venue && <p>{p.venue}</p>}
+            {p.authors.length > 0 && <p class="muted">{p.authors.join(', ')}</p>}
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</Layout>
+
+<style>
+  li {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.5rem clamp(1rem, 3vw, 2.5rem);
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  li:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .year {
+    color: var(--muted);
+    font-size: clamp(1.25rem, 2vw, 1.4rem);
+  }
+
+  h2 {
+    font-size: clamp(1.25rem, 2vw, 1.4rem);
+    letter-spacing: calc(var(--tight) / 2);
+  }
+
+  p {
+    margin-top: 0.4rem;
+  }
+
+  @media (max-width: 600px) {
+    li {
+      grid-template-columns: 3rem minmax(0, 1fr);
+    }
+  }
+</style>

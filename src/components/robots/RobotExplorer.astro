@@ -75,7 +75,7 @@ const ROBOTS = [
       const parts = this.querySelector<HTMLElement>('.parts')!;
       let year = robots[0].year, part: ViewName = 'whole', view: RobotView | undefined;
 
-      // The home page links straight to a robot, as in /robots/#2011.
+      // The home page links straight to a robot, as in /hardware/#2011.
       const fromHash = () => {
         const linked = robots.find((r) => String(r.year) === location.hash.slice(1));
         if (!linked) return;
