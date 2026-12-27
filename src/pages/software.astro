@@ -6,9 +6,43 @@ import LiveMatch from '../components/software/LiveMatch.astro';
 import Architecture from '../components/software/Architecture.astro';
 import Layers from '../components/software/Layers.astro';
 import ChipKick from '../components/software/ChipKick.astro';
-import rust from '../assets/software/tyr-gui.png';
+import rust from '../assets/software/gui/window.png';
+import field from '../assets/software/gui/field.png';
+import plots from '../assets/software/gui/plots.png';
+import config from '../assets/software/gui/config.png';
+import robots from '../assets/software/gui/robots.png';
+import inspector from '../assets/software/gui/inspector.png';
+import replay from '../assets/software/gui/replay.png';
 import csharp from '../assets/software/tyrsharp.png';
 import cpp from '../assets/software/tyr-cpp.png';
+
+// Close-ups of panes of the window, from the same kind of match. README.md says how they were taken.
+const PANES = [
+  {
+    name: 'Drawings', picture: field, alt: 'Part of the field with robots and their paths, and a label with a file name and line number beside one path',
+    text: 'Point at anything drawn on the field and it says which line of code drew it.',
+  },
+  {
+    name: 'Plots', picture: plots, alt: 'Two plots over the same ten seconds: the speed of the ball and its height',
+    text: 'One line of code plots any number. Here, the speed and height of the ball around a chip kick.',
+  },
+  {
+    name: 'Config', picture: config, alt: 'A searchable tree of settings with one changed speed marked as not saved',
+    text: 'Values change while the match runs. Nothing goes to a file until we save.',
+  },
+  {
+    name: 'Robots', picture: robots, alt: 'The list of blue robots, with robot 3 taken over by hand and told to kick the ball at the open goal',
+    text: 'Take a robot from the AI and give it orders, or drive it with the keyboard or a gamepad.',
+  },
+  {
+    name: 'Inspector', picture: inspector, alt: 'The commands for the blue robots at one moment, opened to the velocity and angle of robot 1',
+    text: 'Every recorded message, at any moment, down to the last field.',
+  },
+  {
+    name: 'Replay', picture: replay, alt: 'The field above a timeline, with buttons for the original and the replay and the result: all 7067 are the same',
+    text: 'Change the code and run a match again from any moment. Unchanged code gives the same output, checked on three full matches.',
+  },
+];
 
 const VERSIONS = [
   {
@@ -53,35 +87,32 @@ const VERSIONS = [
     </div>
   </section>
 
-  <section class="section on-soft" aria-labelledby="replay-title">
+  <section class="section on-soft" aria-labelledby="gui-title">
     <div class="wrap">
       <div class="split">
-        <h2 id="replay-title">Going back in a match</h2>
-        <div class="stack">
-          <p class="lead">
-            Pull the slider above to the left and the match plays on from there, exactly as it did the first time. Move
-            something and it goes differently. We work the same way with recorded matches: go back to the moment a robot
-            did something odd, change the code and let the match run on.
-          </p>
-          <p>
-            We checked this on three full recordings of real matches. The second run gave the same 6.5 million outputs as
-            the first.
-          </p>
-        </div>
+        <h2 id="gui-title">The GUI</h2>
+        <p class="lead">We watch, control and debug matches with it. This one is simulated.</p>
       </div>
       <figure>
         <Picture
           src={rust}
-          alt="Our control program: the field with robots, roles and paths, next to the robot list, the settings, the log and a timeline"
+          alt="The whole window: the field with robots, roles and paths, plots and the log under it, the robot list and the settings beside it, and a timeline along the bottom"
           formats={['avif', 'webp']}
-          widths={[800, 1240, 1728]}
+          widths={[800, 1240, 1728, 2560]}
           sizes="(min-width: 1320px) 1240px, 100vw"
         />
-        <figcaption class="muted">
-          The program we run and debug matches with, here on a simulated one. Point at a line on the field and it says
-          which line of code drew it.
-        </figcaption>
       </figure>
+      <ul class="shots" role="list">
+        {
+          PANES.map(({ name, picture, alt, text }) => (
+            <li>
+              <Picture src={picture} alt={alt} formats={['avif', 'webp']} widths={[480, 800, 960]} sizes="(min-width: 1320px) 400px, (min-width: 720px) 50vw, 100vw" />
+              <h3>{name}</h3>
+              <p class="muted">{text}</p>
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </section>
 
@@ -158,11 +189,23 @@ const VERSIONS = [
     margin-top: 0.75rem;
   }
 
+  .shots,
   .versions {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
     gap: 2.5rem 1.5rem;
     margin-top: clamp(2rem, 4vw, 3rem);
+  }
+
+  .shots :global(img) {
+    width: 100%;
+    aspect-ratio: 6 / 5;
+    object-fit: cover;
+    object-position: 0 0;
+  }
+
+  .shots h3 {
+    margin-block: 0.6rem 0.4rem;
   }
 
   .versions li {
